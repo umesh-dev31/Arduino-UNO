@@ -12,6 +12,13 @@ This project provides an interactive simulation environment for learning embedde
 
 ## Project Screenshots
 
+### Initial Loading Screen
+Upon refresh or page load, an editorial loading screen displays the Arduino infinity emblem, animated progress bar, and hardware initialization steps before smoothly collapsing after 2 seconds to reveal the 3D scene.
+
+![Initial Loading Screen](docs/screenshots/loading-screen.png)
+
+---
+
 ### Default Home View (Meet the Board)
 Overview of the Arduino Uno with peripheral technical callout cards, authentic solder mask palette, ENIG gold-plated via pads, and procedural silkscreen.
 
@@ -100,6 +107,7 @@ dilum/
 |-- vite.config.ts               Vite bundler configuration
 |-- docs/
 |   \-- screenshots/             High-resolution application preview images
+|       |-- loading-screen.png
 |       |-- home-view.png
 |       |-- rotated-view.png
 |       \-- component-inspector.png

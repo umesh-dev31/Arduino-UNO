@@ -1360,3 +1360,122 @@ body {
   stroke-width: 2.6px;
 }
 
+/* ========================================================
+   Full-Screen Initial Loading Overlay (Dilum Sanjaya style)
+   ======================================================== */
+.loader {
+  z-index: 10000;
+  background: var(--bg-canvas, #f6efe4);
+  place-items: center;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+  display: grid;
+  position: fixed;
+  inset: 0;
+}
+
+.loader:before {
+  content: "";
+  background-image: linear-gradient(90deg, rgba(206, 192, 173, 0.32) 1px, transparent 1px),
+                    linear-gradient(rgba(206, 192, 173, 0.32) 1px, transparent 1px);
+  background-position: 50% 50%;
+  background-size: 28px 28px;
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 65%);
+  mask-image: radial-gradient(circle, #000 0, transparent 65%);
+  pointer-events: none;
+}
+
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-inner {
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px;
+  display: flex;
+  position: relative;
+  z-index: 1;
+}
+
+.loader-logo {
+  width: 92px;
+  height: 50px;
+}
+
+.loader-logo .loop {
+  fill: none;
+  stroke: #26324d;
+  stroke-width: 9.5px;
+}
+
+.loader-logo .sign {
+  fill: none;
+  stroke: #26324d;
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+
+.loader-title {
+  font-family: var(--font-condensed, 'Plus Jakarta Sans', sans-serif);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--navy, #18213d);
+  white-space: nowrap;
+  margin: 18px 0 0;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 30px;
+}
+
+.loader-track {
+  background: var(--border-subtle, #e2d7c5);
+  border-radius: 4px;
+  width: 220px;
+  height: 8px;
+  margin-top: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.loader-fill {
+  transform-origin: 0;
+  background: linear-gradient(90deg, #23b0ad, #149895);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0.04);
+}
+
+.loader-shine {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  width: 36%;
+  animation: 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite loader-shine;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+@keyframes loader-shine {
+  0% { transform: translate(-100%); }
+  100% { transform: translate(300%); }
+}
+
+.loader-step {
+  min-height: 18px;
+  font-family: var(--font-condensed, 'Plus Jakarta Sans', sans-serif);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8c8577;
+  white-space: nowrap;
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+

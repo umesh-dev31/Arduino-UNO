@@ -15,6 +15,22 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <!-- Initial Loading Overlay (Fades out smoothly after 2 seconds) -->
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <div class="loader-inner">
+        <svg class="loader-logo" viewBox="0 0 92 50" aria-hidden="true">
+          <path class="loop" d="M24 6.5a18.5 18.5 0 1 0 0 37c8.7 0 13.4-6.6 22-18.5S59.3 6.5 68 6.5a18.5 18.5 0 1 1 0 37c-8.7 0-13.4-6.6-22-18.5S32.7 6.5 24 6.5z"></path>
+          <path class="sign" d="M15.5 25h12M62 25h12M68 19v12"></path>
+        </svg>
+        <p class="loader-title">Learn Arduino</p>
+        <div class="loader-track" aria-hidden="true">
+          <span class="loader-fill" id="loader-fill"></span>
+          <span class="loader-shine"></span>
+        </div>
+        <p class="loader-step" id="loader-step">Building the board</p>
+      </div>
+    </div>
+
     <div class="app-shell">
       <!-- Left Vertical Toolbar -->
       <nav class="nav-sidebar">

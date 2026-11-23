@@ -484,8 +484,8 @@ function selectPart(part: THREE.Object3D | null, customKey?: string) {
   selectedPart.userData.targetLift = 4.5;
 
   const info = (selectedKey && componentInfo[selectedKey]) ||
-               (part.userData?.part?.name ? { name: part.userData.part.name.toUpperCase(), desc: part.userData.part.desc || '' } : null) ||
-               { name: 'COMPONENT', desc: 'Part of the Arduino Uno system.' };
+    (part.userData?.part?.name ? { name: part.userData.part.name.toUpperCase(), desc: part.userData.part.desc || '' } : null) ||
+    { name: 'COMPONENT', desc: 'Part of the Arduino Uno system.' };
 
   if (inspTitle) inspTitle.textContent = info.name;
   if (inspDesc) inspDesc.textContent = info.desc;
@@ -772,8 +772,8 @@ function updateCallouts() {
       }
 
       const isHot = (currentlyHoveredPart && currentlyHoveredPart === keyToPartMap[cfg.anchor]) ||
-                    (hoveredCardKey === cfg.anchor) ||
-                    (selectedKey === cfg.anchor);
+        (hoveredCardKey === cfg.anchor) ||
+        (selectedKey === cfg.anchor);
 
       if (shouldShowLargeCards && badgeEl) {
         badgeEl.style.display = 'flex';
@@ -1533,6 +1533,47 @@ if (testHoverKey) {
       if (hoverPartCard) hoverPartCard.classList.remove('hidden');
     }
   }, 150);
+}
+
+// Initial Loading Screen Controller (2-second collapse after page load/refresh)
+const loaderEl = document.getElementById('loader');
+const loaderFillEl = document.getElementById('loader-fill');
+const loaderStepEl = document.getElementById('loader-step');
+
+if (loaderEl && loaderFillEl && loaderStepEl) {
+  const keepLoading = urlParams.get('loading');
+  if (keepLoading) {
+    // Keep loader frozen for visual inspection/screenshot
+    loaderFillEl.style.transform = 'scaleX(0.55)';
+    loaderStepEl.textContent = 'BUILDING THE BOARD';
+  } else {
+    loaderFillEl.style.transform = 'scaleX(0.18)';
+    loaderStepEl.textContent = 'LOADING 3D VIEW';
+
+    // Step 2: Building the Board (at 0.4s)
+    setTimeout(() => {
+      loaderFillEl.style.transform = 'scaleX(0.55)';
+      loaderStepEl.textContent = 'BUILDING THE BOARD';
+    }, 400);
+
+    // Step 3: Configuring Hardware & Circuits (at 1.1s)
+    setTimeout(() => {
+      loaderFillEl.style.transform = 'scaleX(0.88)';
+      loaderStepEl.textContent = 'CONFIGURING HARDWARE';
+    }, 1100);
+
+    // Step 4: Ready and Smooth Collapse at 2.0s
+    setTimeout(() => {
+      loaderFillEl.style.transform = 'scaleX(1.0)';
+      loaderStepEl.textContent = 'READY';
+      setTimeout(() => {
+        loaderEl.classList.add('is-done');
+        // Ensure layout and projection are refreshed after collapse
+        resize();
+        updateCallouts();
+      }, 280);
+    }, 1720);
+  }
 }
 
 animate();
