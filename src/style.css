@@ -1,0 +1,1362 @@
+/* Learn Arduino · Pixel-Accurate Dilum Sanjaya UI Theme */
+:root {
+  --bg-primary: #f6eddd;
+  --bg-surface: #fcf9f2;
+  --bg-card: #ffffff;
+  --bg-dark: #1b1c22;
+  
+  --text-main: #2b2520;
+  --text-muted: #6f675e;
+  --text-dim: #9e9183;
+  
+  --arduino-teal: #00979c;
+  --arduino-blue: #3b5284;
+  --accent-cyan: #00a8ad;
+  --accent-active-pill: #10b981;
+  
+  --border-subtle: rgba(70, 50, 30, 0.11);
+  --border-strong: rgba(70, 50, 30, 0.22);
+  --border-cyan: rgba(0, 168, 173, 0.35);
+
+  --font-main: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-condensed: 'Barlow Semi Condensed', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  line-height: 1.45;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* =========================================
+   LEFT NAVIGATION BAR
+========================================= */
+.nav-sidebar {
+  width: 52px;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 16px 0;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.nav-top, .nav-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.nav-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.15s ease;
+}
+
+.nav-icon-btn:hover {
+  color: var(--text-main);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.nav-icon-btn.active {
+  background: #2b354f;
+  color: #ffffff;
+}
+
+.nav-icon-btn.app-drawer {
+  color: var(--text-main);
+}
+
+.collapse-btn {
+  background: var(--bg-card);
+  border-color: var(--border-subtle);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  margin-top: 4px;
+}
+
+.nav-divider {
+  width: 24px;
+  height: 1px;
+  background-color: var(--border-subtle);
+  margin: 6px 0;
+}
+
+.lang-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  width: 32px;
+  height: 32px;
+  position: relative;
+}
+
+.lang-tag {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  font-size: 8px;
+  font-weight: 700;
+  font-family: var(--font-condensed);
+  background: var(--text-main);
+  color: white;
+  border-radius: 2px;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.vertical-watermark {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-condensed);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.vertical-watermark a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+/* =========================================
+   MAIN VIEWPORT & HEADER
+========================================= */
+.main-viewport {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.main-header {
+  height: 64px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: relative;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.header-branding {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 2;
+}
+
+.arduino-logo-svg {
+  width: 44px;
+  height: 24px;
+}
+
+.arduino-logo-svg .loop {
+  fill: #00979c;
+}
+
+.arduino-logo-svg .sign {
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.branding-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-family: var(--font-condensed);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1a2233;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-family: var(--font-condensed);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.header-tracks-svg {
+  position: absolute;
+  top: 0;
+  left: 300px;
+  width: calc(100% - 580px);
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.header-widgets {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 2;
+}
+
+.widget-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.basics-widget {
+  color: var(--text-main);
+}
+
+.basics-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.widget-tag {
+  font-family: var(--font-condensed);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  line-height: 1;
+}
+
+.progress-bar-track {
+  width: 60px;
+  height: 5px;
+  background-color: #e5ded0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: var(--arduino-teal);
+  border-radius: 3px;
+}
+
+.progress-ratio {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.clock-widget {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  padding: 5px 12px;
+  min-width: 105px;
+}
+
+.clock-date {
+  font-family: var(--font-condensed);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.clock-time {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* =========================================
+   WORKSPACE BODY (STAGE + SIDEBAR)
+========================================= */
+.workspace-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 390px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 3D Stage Section */
+.stage-section {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 48% 46%, #f8f3e9 0%, #ede3d2 100%);
+  overflow: hidden;
+}
+
+#stage3d {
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+}
+
+/* SVG Leader Lines */
+.callouts-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 2D Callout Badges */
+.callouts-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.callout-badge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  border-radius: 20px;
+  padding: 4px 10px 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(30, 20, 10, 0.08);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.callout-badge:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 4px 14px rgba(0, 168, 173, 0.25);
+}
+
+.callout-badge .badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent-cyan);
+  box-shadow: 0 0 6px var(--accent-cyan);
+}
+
+.callout-badge .badge-text {
+  font-family: var(--font-condensed);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1d2535;
+}
+
+/* Floating Wire Pills (Lesson 2 Current Indicators) */
+.wire-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 999px;
+  padding: 3px 8px 3px 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  z-index: 8;
+  font-family: var(--font-condensed);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1a202c;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.wire-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.wire-pill-dot.d13-dot {
+  background-color: #f0a53a;
+  box-shadow: 0 0 6px rgba(240, 165, 58, 0.9);
+  transition: all 0.15s ease;
+}
+
+.wire-pill:not(.high) .d13-dot {
+  background-color: #8c9099;
+  box-shadow: none;
+}
+
+.wire-pill-dot.gnd-dot {
+  background-color: #2f3547;
+}
+
+/* Authentic Editorial Callout Cards */
+.callout-card {
+  position: absolute;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 10px rgba(40, 30, 20, 0.05), inset 0 1px #ffffffb3;
+  pointer-events: auto;
+  z-index: 6;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.callout-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 6px 18px rgba(0, 168, 173, 0.22);
+}
+
+.callout-card-icon {
+  width: 24px;
+  height: 24px;
+  color: #141a2c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.callout-card-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: #141a2c;
+  stroke-width: 2.2px;
+}
+
+.callout-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.callout-card-title {
+  font-family: var(--font-condensed);
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #141a2c;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.callout-card-desc {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #5c6066;
+}
+
+/* Lesson 2 Compact Technical Cards */
+.callout-card.l2-card {
+  width: 175px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  transform: translate(-50%, -50%);
+}
+
+.callout-card.l2-card:hover {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+/* Interactive 3D Component Hover Floating Card */
+.hover-part-card {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 12px;
+  box-shadow: 0 4px 18px rgba(30, 20, 10, 0.14);
+  pointer-events: none;
+  z-index: 25;
+  min-width: 140px;
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.hover-part-card.hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.hover-part-card .hover-part-title {
+  font-family: var(--font-condensed);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #1a2233;
+  text-transform: uppercase;
+}
+
+.hover-part-card .hover-part-desc {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: var(--text-dim);
+}
+
+/* Minimap */
+.minimap-card {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  width: 88px;
+  height: 68px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  z-index: 10;
+}
+
+.minimap-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Floor Watermark */
+.floor-watermark {
+  position: absolute;
+  bottom: 80px;
+  right: 40px;
+  transform: rotate(-25deg);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(90, 70, 50, 0.22);
+  font-family: var(--font-condensed);
+  font-size: 0.95rem;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Camera Controls Toolbar */
+.camera-toolbar {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  z-index: 10;
+}
+
+.cam-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.cam-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--text-main);
+}
+
+.cam-btn.active {
+  color: var(--arduino-teal);
+}
+
+/* =========================================
+   RIGHT SIDEBAR
+========================================= */
+.right-panel {
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  overflow-y: auto;
+  gap: 16px;
+  z-index: 10;
+}
+
+/* Top Tabs */
+.panel-tabs {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 18px;
+  padding-bottom: 2px;
+}
+
+.panel-tab {
+  background: transparent;
+  border: none;
+  font-family: var(--font-condensed);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding-bottom: 8px;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.panel-tab:hover {
+  color: var(--text-main);
+}
+
+.panel-tab.active {
+  color: #1a2233;
+}
+
+.panel-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--arduino-teal);
+}
+
+.tab-content {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tab-content.active {
+  display: flex;
+}
+
+/* Editorial Cards */
+.editorial-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(40, 30, 20, 0.04);
+}
+
+.card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.card-main-title {
+  font-family: var(--font-condensed);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #1a2233;
+}
+
+.card-section-title {
+  font-family: var(--font-condensed);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #1a2233;
+}
+
+.card-action-btn, .icon-tool-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-action-btn:hover, .icon-tool-btn:hover {
+  color: var(--text-main);
+}
+
+.card-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+.feature-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Try it yourself Code Box */
+.code-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-tool-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.run-play-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #1f2738;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.run-play-btn:hover {
+  background: var(--arduino-teal);
+  transform: scale(1.05);
+}
+
+.run-play-btn.running {
+  background: #e63946;
+}
+
+.code-editor-viewport {
+  background: #faf7ef;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.editor-pre {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #2b2520;
+}
+
+.ln {
+  color: #b5aba0;
+  display: inline-block;
+  width: 22px;
+  user-select: none;
+}
+
+.kw { color: #d946ef; font-weight: 600; }
+.fn { color: #2563eb; }
+.cn { color: #0284c7; }
+.num { color: #ea580c; }
+
+.line-highlight {
+  background: rgba(0, 151, 156, 0.15);
+  display: block;
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-left: 3px solid var(--arduino-teal);
+}
+
+/* =========================================
+   BOTTOM LESSONS CAROUSEL
+========================================= */
+.bottom-carousel-bar {
+  height: 76px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 20px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.carousel-title {
+  font-family: var(--font-condensed);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  flex-shrink: 0;
+}
+
+.carousel-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.lesson-card {
+  height: 48px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0 14px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.lesson-card:hover {
+  border-color: var(--border-strong);
+}
+
+.lesson-card.active {
+  border: 1.5px solid var(--arduino-teal);
+}
+
+.lesson-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1ebd8;
+}
+
+.thumb-uno-svg {
+  width: 24px;
+  height: 18px;
+}
+
+.led-preview {
+  width: 12px;
+  height: 18px;
+  border-radius: 6px 6px 1px 1px;
+}
+
+.led-preview.red {
+  background: #e63946;
+  box-shadow: 0 0 6px #e63946;
+}
+
+.led-preview.rgb {
+  background: #8b5cf6;
+  box-shadow: 0 0 6px #8b5cf6;
+}
+
+.btn-preview {
+  width: 14px;
+  height: 14px;
+  background: #e63946;
+  border-radius: 50%;
+  border: 2px solid #222;
+}
+
+.pot-preview {
+  width: 14px;
+  height: 14px;
+  background: #3b82f6;
+  border-radius: 3px;
+  border: 2px solid #1e293b;
+}
+
+.lesson-name {
+  font-family: var(--font-condensed);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.check-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--arduino-teal);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.arrow-indicator {
+  color: var(--text-dim);
+  font-size: 16px;
+}
+
+.carousel-next-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.carousel-next-btn:hover {
+  color: var(--text-main);
+  border-color: var(--border-strong);
+}
+
+/* Pinout reference & spec */
+.pinout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.pin-pill {
+  background: #faf6ee;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pin-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  background: var(--bg-card);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+.spec-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 6px;
+}
+
+
+/* =========================================
+   RESET TOAST & 3D PART TOOLTIP
+========================================= */
+.reset-toast {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 35, 48, 0.94);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reset-toast.hidden {
+  opacity: 0;
+  transform: translate(-50%, -12px);
+  pointer-events: none;
+}
+
+.toast-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--arduino-teal);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  animation: spin 0.8s ease-in-out;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.toast-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.toast-body strong {
+  font-family: var(--font-condensed);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+.toast-body span {
+  font-size: 0.72rem;
+  color: #c4ccd9;
+}
+
+/* 3D Part Tooltip */
+.part-tooltip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  margin-top: -12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  z-index: 50;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.part-tooltip.hidden {
+  opacity: 0;
+  display: none;
+}
+
+.tooltip-title {
+  font-family: var(--font-condensed);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.tooltip-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ========================================================
+   Compact Pill Tags (Displayed when board is rotated/zoomed)
+   ======================================================== */
+.tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1.5px solid var(--border-subtle, #e2d7c5);
+  background: var(--bg-card, #fffdfa);
+  font-family: var(--font-condensed, 'Plus Jakarta Sans', sans-serif);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--navy, #18213d);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: opacity 0.25s ease, border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  box-shadow: 0 4px 10px -8px rgba(60, 45, 20, 0.5);
+  cursor: pointer;
+  z-index: 6;
+}
+
+.tags.is-free .tag:not(.is-hidden) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tag:hover {
+  border-color: #1aa3a1;
+  color: #1aa3a1;
+  background: #fbf6ed;
+}
+
+/* Toggle Callout Cards Visibility in Free View */
+.callouts-layer.is-free .callout-card {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+}
+
+.callouts-svg.is-free .leader-card-path {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+/* ========================================================
+   Component Inspector Card (Top Corner on click)
+   ======================================================== */
+.inspector {
+  position: absolute;
+  border: 1.5px solid var(--border-subtle, #e2d7c5);
+  z-index: 25;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: default;
+  background: #fbf6edfa;
+  border-radius: 11px;
+  width: 292px;
+  padding: 14px 16px 14px 16px;
+  box-shadow: 0 18px 34px -22px rgba(60, 45, 20, 0.65), inset 0 1px rgba(255, 255, 255, 0.7);
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.2s;
+  top: 16px;
+  left: 16px;
+}
+
+.inspector.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: insp-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes insp-in {
+  0% { opacity: 0; transform: translateY(6px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.insp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.insp-head h3 {
+  font-family: var(--font-condensed, 'Plus Jakarta Sans', sans-serif);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: var(--navy, #18213d);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 22px;
+  margin: 0;
+}
+
+.insp-close {
+  margin: -4px -4px 0 0;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  transition: background 0.15s ease;
+  cursor: pointer;
+}
+
+.insp-close:hover {
+  background: rgba(36, 48, 74, 0.08);
+}
+
+.insp-close svg {
+  fill: none;
+  width: 16px;
+  height: 16px;
+  stroke: var(--navy-2, #24304a);
+  stroke-width: 2.2px;
+  stroke-linecap: round;
+}
+
+.insp-desc {
+  color: #5c6066;
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 14.5px;
+  line-height: 19px;
+}
+
+.insp-rows {
+  gap: 12px;
+  margin-top: 10px;
+  display: grid;
+}
+
+.insp-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.insp-focus {
+  padding: 6px 12px;
+  border: 1.5px solid var(--border-subtle, #e2d7c5);
+  background: #ffffff;
+  font-family: var(--font-condensed, 'Plus Jakarta Sans', sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--navy-2, #24304a);
+  border-radius: 8px;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: border-color 0.15s, background-color 0.15s;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.insp-focus:hover {
+  border-color: #bfae97;
+  background: #faf5ec;
+}
+
+.insp-focus svg {
+  fill: none;
+  width: 16px;
+  height: 16px;
+  stroke: var(--navy-2, #24304a);
+  stroke-width: 2px;
+}
+
+.insp-leader {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.insp-leader.is-on {
+  opacity: 1;
+}
+
+.insp-leader path {
+  fill: none;
+  stroke: #1aa3a1;
+  stroke-width: 1.8px;
+  stroke-dasharray: 5 4;
+}
+
+.insp-leader .dot-end {
+  fill: #e9fbfa;
+  stroke: #1aa3a1;
+  stroke-width: 2.6px;
+}
+
