@@ -373,7 +373,7 @@ body {
   box-shadow: 0 2px 8px rgba(30, 20, 10, 0.08);
   pointer-events: auto;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
   white-space: nowrap;
 }
 
@@ -447,32 +447,33 @@ body {
 /* Authentic Editorial Callout Cards */
 .callout-card {
   position: absolute;
-  background: var(--bg-card);
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 9px;
-  padding: 12px 14px;
-  box-shadow: 0 2px 10px rgba(40, 30, 20, 0.05), inset 0 1px #ffffffb3;
+  background: rgba(252, 248, 240, 0.94);
+  border: 1px solid rgba(150, 134, 110, 0.28);
+  border-radius: 8px;
+  padding: 10px 13px;
+  box-shadow: 0 2px 8px rgba(45, 35, 20, 0.05);
   pointer-events: auto;
   z-index: 6;
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 12px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  gap: 10px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
   cursor: pointer;
   box-sizing: border-box;
 }
 
 .callout-card:hover {
   transform: translateY(-2px);
+  background: rgba(254, 251, 246, 0.98);
   border-color: var(--accent-cyan);
-  box-shadow: 0 6px 18px rgba(0, 168, 173, 0.22);
+  box-shadow: 0 6px 18px rgba(0, 168, 173, 0.18);
 }
 
 .callout-card-icon {
-  width: 24px;
-  height: 24px;
-  color: #141a2c;
+  width: 22px;
+  height: 22px;
+  color: #1a2138;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -481,10 +482,10 @@ body {
 }
 
 .callout-card-icon svg {
-  width: 22px;
-  height: 22px;
-  stroke: #141a2c;
-  stroke-width: 2.2px;
+  width: 21px;
+  height: 21px;
+  stroke: #1a2138;
+  stroke-width: 2.1px;
 }
 
 .callout-card-content {
@@ -496,10 +497,10 @@ body {
 
 .callout-card-title {
   font-family: var(--font-condensed);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #141a2c;
+  color: #1a2138;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -508,7 +509,7 @@ body {
   font-family: var(--font-body);
   font-size: 0.72rem;
   line-height: 1.35;
-  color: #5c6066;
+  color: #6b6356;
 }
 
 /* Lesson 2 Compact Technical Cards */
@@ -605,41 +606,53 @@ body {
 /* Camera Controls Toolbar */
 .camera-toolbar {
   position: absolute;
-  bottom: 24px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 3px;
+  background: rgba(252, 248, 240, 0.94);
+  border: 1px solid rgba(150, 134, 110, 0.28);
+  border-radius: 10px;
+  padding: 4px 6px;
   display: flex;
   align-items: center;
-  gap: 3px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  gap: 2px;
+  box-shadow: 0 3px 12px rgba(45, 35, 20, 0.08);
   z-index: 10;
+}
+
+.cam-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(150, 134, 110, 0.22);
+  margin: 0 3px;
 }
 
 .cam-btn {
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   border: none;
-  color: var(--text-muted);
+  color: #3a3f4b;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .cam-btn:hover {
-  background: rgba(0, 0, 0, 0.05);
-  color: var(--text-main);
+  background: rgba(150, 134, 110, 0.12);
+  color: #1a2138;
 }
 
 .cam-btn.active {
   color: var(--arduino-teal);
+}
+
+.cam-btn.active-pill {
+  background: rgba(212, 236, 234, 0.9);
+  color: #16878b;
 }
 
 /* =========================================
@@ -861,24 +874,35 @@ body {
    BOTTOM LESSONS CAROUSEL
 ========================================= */
 .bottom-carousel-bar {
-  height: 76px;
-  background-color: var(--bg-surface);
-  border-top: 1px solid var(--border-subtle);
+  background: linear-gradient(to top, #f6eddd 82%, rgba(246, 237, 221, 0));
   display: flex;
-  align-items: center;
-  padding: 0 24px;
-  gap: 20px;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 4px 24px 12px;
+  gap: 6px;
   flex-shrink: 0;
   z-index: 10;
 }
 
+.carousel-header-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .carousel-title {
   font-family: var(--font-condensed);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--text-main);
+  letter-spacing: 0.06em;
+  color: #1a2138;
   flex-shrink: 0;
+}
+
+.carousel-trace-svg {
+  flex: 1;
+  height: 14px;
+  display: block;
 }
 
 .carousel-track {
@@ -886,112 +910,92 @@ body {
   align-items: center;
   gap: 12px;
   overflow-x: auto;
-  flex: 1;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
 }
 
 .lesson-card {
-  height: 48px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 0 14px 0 8px;
+  height: 60px;
+  min-width: 192px;
+  background: rgba(252, 248, 240, 0.9);
+  border: 1px solid rgba(150, 134, 110, 0.28);
+  border-radius: 10px;
+  padding: 6px 14px 6px 10px;
   display: flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  box-shadow: 0 2px 6px rgba(45, 35, 20, 0.04);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 
 .lesson-card:hover {
-  border-color: var(--border-strong);
+  border-color: rgba(120, 102, 78, 0.45);
+  background: rgba(254, 251, 246, 0.98);
+  transform: translateY(-1px);
 }
 
 .lesson-card.active {
-  border: 1.5px solid var(--arduino-teal);
+  background: rgba(235, 245, 243, 0.92);
+  border: 1.5px solid #2b8a8e;
 }
 
 .lesson-thumb {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
+  width: 48px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1ebd8;
+  flex-shrink: 0;
 }
 
-.thumb-uno-svg {
-  width: 24px;
-  height: 18px;
-}
-
-.led-preview {
-  width: 12px;
-  height: 18px;
-  border-radius: 6px 6px 1px 1px;
-}
-
-.led-preview.red {
-  background: #e63946;
-  box-shadow: 0 0 6px #e63946;
-}
-
-.led-preview.rgb {
-  background: #8b5cf6;
-  box-shadow: 0 0 6px #8b5cf6;
-}
-
-.btn-preview {
-  width: 14px;
-  height: 14px;
-  background: #e63946;
-  border-radius: 50%;
-  border: 2px solid #222;
-}
-
-.pot-preview {
-  width: 14px;
-  height: 14px;
-  background: #3b82f6;
-  border-radius: 3px;
-  border: 2px solid #1e293b;
+.thumb-iso-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .lesson-name {
   font-family: var(--font-condensed);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--text-main);
+  line-height: 1.2;
+  color: #5c6066;
   white-space: nowrap;
+  flex: 1;
 }
 
-.check-icon {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background-color: var(--arduino-teal);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: 700;
+.lesson-card.active .lesson-name {
+  color: #1a2138;
+  font-weight: 800;
+  text-align: center;
 }
 
 .arrow-indicator {
-  color: var(--text-dim);
-  font-size: 16px;
+  color: #8c8577;
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.lesson-card.active .arrow-indicator {
+  color: #2b8a8e;
 }
 
 .carousel-next-btn {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-card);
-  color: var(--text-muted);
+  border: 1px solid rgba(150, 134, 110, 0.28);
+  background: rgba(252, 248, 240, 0.95);
+  color: #1a2138;
+  box-shadow: 0 2px 8px rgba(45, 35, 20, 0.08);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1000,8 +1004,9 @@ body {
 }
 
 .carousel-next-btn:hover {
-  color: var(--text-main);
-  border-color: var(--border-strong);
+  color: #1a2138;
+  border-color: rgba(120, 102, 78, 0.45);
+  background: #ffffff;
 }
 
 /* Pinout reference & spec */

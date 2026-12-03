@@ -369,12 +369,23 @@ const cameraPresets = {
   }
 };
 
+function getLayoutScale(): number {
+  const w = container.clientWidth || window.innerWidth;
+  const h = container.clientHeight || window.innerHeight;
+  return Math.min(1.0, Math.max(0.62, Math.min(w / 1160, h / 720)));
+}
+
+function getPresetZoom(presetName: 'uno' | 'workbench'): number {
+  return cameraPresets[presetName].zoom * getLayoutScale();
+}
+
 // Check if current camera view is near home view
 function isHome(): boolean {
   const home = cameraPresets[activePreset];
+  const homeZoom = getPresetZoom(activePreset);
   const azDiff = Math.abs(cameraView.azimuth - home.azimuth);
   const elDiff = Math.abs(cameraView.elevation - home.elevation);
-  const zoomDiff = Math.abs(cameraView.zoom - home.zoom);
+  const zoomDiff = Math.abs(cameraView.zoom - homeZoom);
   const tgtDist = cameraView.target.distanceTo(home.target);
   return azDiff < 0.04 && elDiff < 0.04 && zoomDiff < 0.25 && tgtDist < 1.0;
 }
@@ -520,10 +531,12 @@ inspFocus?.addEventListener('click', () => {
 
 let activePreset: 'uno' | 'workbench' = 'uno';
 
+let lastHomeZoom = getPresetZoom('uno');
+
 const cameraView = {
   azimuth: cameraPresets.uno.azimuth,
   elevation: cameraPresets.uno.elevation,
-  zoom: cameraPresets.uno.zoom,
+  zoom: lastHomeZoom,
   target: cameraPresets.uno.target.clone()
 };
 
@@ -553,18 +566,24 @@ function updateCamera() {
   camera.updateMatrixWorld();
 }
 
-function resize() {
+function resize(forceHomeZoom = false) {
   const w = container.clientWidth;
   const h = container.clientHeight;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
   outlinePass.setSize(w, h, dpr);
+  const nextHomeZoom = getPresetZoom(activePreset);
+  if (forceHomeZoom || Math.abs(cameraView.zoom - lastHomeZoom) < 0.25) {
+    cameraView.zoom = nextHomeZoom;
+  }
+  lastHomeZoom = nextHomeZoom;
   updateCamera();
   renderer.shadowMap.needsUpdate = true;
 }
-window.addEventListener('resize', resize);
-resize();
+window.addEventListener('resize', () => resize(false));
+new ResizeObserver(() => resize(false)).observe(container);
+resize(true);
 
 // 8. Callouts Overlay & Leader Lines Setup
 interface BoardCallout {
@@ -598,7 +617,7 @@ const calloutConfigs: BoardCallout[] = [
     via: 'mcuWay',
     badgeId: 'card-l1-mcu',
     x: -112,
-    y: -347,
+    y: -355,
     w: 268,
     side: 'bottom',
     at: 84
@@ -606,8 +625,8 @@ const calloutConfigs: BoardCallout[] = [
   {
     anchor: 'digital',
     badgeId: 'card-l1-digital',
-    x: 263,
-    y: -301,
+    x: 278,
+    y: -305,
     w: 255,
     side: 'left',
     at: 59,
@@ -617,7 +636,7 @@ const calloutConfigs: BoardCallout[] = [
   {
     anchor: 'jack',
     badgeId: 'card-l1-jack',
-    x: -498,
+    x: -512,
     y: 125,
     w: 253,
     side: 'top',
@@ -629,7 +648,7 @@ const calloutConfigs: BoardCallout[] = [
     anchor: 'power',
     badgeId: 'card-l1-power',
     x: -198,
-    y: 195,
+    y: 215,
     w: 225,
     side: 'top',
     at: 75,
@@ -639,8 +658,8 @@ const calloutConfigs: BoardCallout[] = [
   {
     anchor: 'analog',
     badgeId: 'card-l1-analog',
-    x: 270,
-    y: 183,
+    x: 282,
+    y: 185,
     w: 223,
     side: 'left',
     at: 54,
@@ -735,17 +754,8 @@ function updateCallouts() {
 
     const cx = w / 2;
     const cy = h / 2;
-    // Responsive scale factor for peripheral card framing
-    const scale = Math.min(1.0, Math.max(0.72, Math.min(w / 1100, h / 700)));
-
-    const perimeterPositions: Record<string, { x: number; y: number; w: number }> = {
-      usb: { x: -430, y: -245, w: 255 },
-      mcu: { x: -115, y: -268, w: 250 },
-      digital: { x: 175, y: -238, w: 245 },
-      jack: { x: -430, y: 88, w: 240 },
-      power: { x: -155, y: 150, w: 220 },
-      analog: { x: 180, y: 140, w: 220 }
-    };
+    // Unified responsive scale factor keeping board and peripheral cards aligned
+    const scale = getLayoutScale();
 
     const isAtHome = isHome();
     const isInspectorOpen = !!(selectedPart && inspectorCard && inspectorCard.classList.contains('is-on'));
@@ -778,20 +788,19 @@ function updateCallouts() {
       if (shouldShowLargeCards && badgeEl) {
         badgeEl.style.display = 'flex';
 
-        const pos = perimeterPositions[cfg.anchor] || { x: cfg.x, y: cfg.y, w: cfg.w };
-        let badgeX = cx + pos.x * scale;
-        let badgeY = cy + pos.y * scale;
-        let badgeW = pos.w * scale;
+        let badgeX = cx + cfg.x * scale;
+        let badgeY = cy + cfg.y * scale;
+        let badgeW = Math.max(195, cfg.w * scale);
 
         const pad = 12;
         badgeX = Math.max(pad, Math.min(w - badgeW - pad, badgeX));
-        badgeY = Math.max(pad, Math.min(h - 75 - pad, badgeY));
+        const badgeH = badgeEl.offsetHeight || 64;
+        badgeY = Math.max(pad, Math.min(h - badgeH - pad, badgeY));
 
         badgeEl.style.left = `${badgeX}px`;
         badgeEl.style.top = `${badgeY}px`;
         badgeEl.style.width = `${badgeW}px`;
 
-        const badgeH = badgeEl.offsetHeight || 64;
         const box = { x: badgeX, y: badgeY, w: badgeW, h: badgeH };
         const u = getCardContactPoint(cfg, box, scale);
 
@@ -1253,7 +1262,7 @@ document.getElementById('cam-reset')?.addEventListener('click', () => {
   const preset = cameraPresets[activePreset];
   animateCameraTo({
     target: preset.target,
-    zoom: preset.zoom,
+    zoom: getPresetZoom(activePreset),
     azimuth: preset.azimuth,
     elevation: preset.elevation
   }, 700);
@@ -1401,7 +1410,7 @@ lessonBtn1?.addEventListener('click', () => {
   const p = cameraPresets.uno;
   cameraView.azimuth = p.azimuth;
   cameraView.elevation = p.elevation;
-  cameraView.zoom = p.zoom;
+  cameraView.zoom = getPresetZoom('uno');
   cameraView.target.copy(p.target);
   updateCamera();
   const bEl = document.getElementById('badge-breadboard');
@@ -1422,7 +1431,7 @@ lessonBtn2?.addEventListener('click', () => {
   const p = cameraPresets.workbench;
   cameraView.azimuth = p.azimuth;
   cameraView.elevation = p.elevation;
-  cameraView.zoom = p.zoom;
+  cameraView.zoom = getPresetZoom('workbench');
   cameraView.target.copy(p.target);
   updateCamera();
   const bEl = document.getElementById('badge-breadboard');
@@ -1569,7 +1578,7 @@ if (loaderEl && loaderFillEl && loaderStepEl) {
       setTimeout(() => {
         loaderEl.classList.add('is-done');
         // Ensure layout and projection are refreshed after collapse
-        resize();
+        resize(true);
         updateCallouts();
       }, 280);
     }, 1720);

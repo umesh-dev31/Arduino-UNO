@@ -422,6 +422,7 @@
                   <path d="M23 4v6h-6M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
                 </svg>
               </button>
+              <span class="cam-divider"></span>
               <button id="cam-zoom-out" class="cam-btn" title="Zoom Out (-)">
                 <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -433,14 +434,16 @@
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
               </button>
-              <button id="cam-reset" class="cam-btn active" title="Reset View (R)">
+              <span class="cam-divider"></span>
+              <button id="cam-reset" class="cam-btn" title="Reset View (R)">
                 <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <circle cx="12" cy="12" r="8"></circle>
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polygon points="15.5 8.5 13 13 8.5 15.5 11 11 15.5 8.5" fill="currentColor" stroke="none"></polygon>
                 </svg>
               </button>
-              <button id="cam-tilt-up" class="cam-btn" title="Tilt Up">
-                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none">
+              <span class="cam-divider"></span>
+              <button id="cam-tilt-up" class="cam-btn active-pill" title="Tilt Up">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none">
                   <polyline points="18 15 12 9 6 15"></polyline>
                 </svg>
               </button>
@@ -589,27 +592,53 @@
 
         <!-- Bottom Lesson Carousel Section -->
         <footer class="bottom-carousel-bar">
-          <div class="carousel-title">LESSONS</div>
+          <div class="carousel-header-row">
+            <div class="carousel-title">LESSONS</div>
+            <svg class="carousel-trace-svg" viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M 0,4 L 24,4 L 34,12 L 900,12 L 912,4 L 1000,4" fill="none" stroke="rgba(150, 134, 110, 0.35)" stroke-width="1.2" />
+              <circle cx="885" cy="12" r="3.2" fill="#f6eddd" stroke="rgba(150, 134, 110, 0.45)" stroke-width="1.2" />
+            </svg>
+          </div>
           
           <div class="carousel-track">
             <!-- Lesson 1 (Active) -->
             <div class="lesson-card active" id="lesson-btn-1">
               <div class="lesson-thumb">
-                <svg viewBox="0 0 40 30" class="thumb-uno-svg">
-                  <rect x="4" y="4" width="32" height="22" rx="3" fill="#3b5284"></rect>
-                  <rect x="2" y="8" width="6" height="6" fill="#cccccc"></rect>
-                  <rect x="2" y="16" width="6" height="7" fill="#1a1a1a"></rect>
-                  <rect x="18" y="10" width="14" height="8" fill="#1f2024"></rect>
+                <svg viewBox="0 0 64 46" class="thumb-iso-svg">
+                  <!-- Isometric Arduino Uno -->
+                  <polygon points="8,24 38,8 58,20 28,36" fill="#2b3f73" stroke="#18213d" stroke-width="1.8" stroke-linejoin="round" />
+                  <polygon points="8,24 28,36 28,40 8,28" fill="#1d2b52" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" />
+                  <polygon points="28,36 58,20 58,24 28,40" fill="#233460" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" />
+                  <!-- USB Port -->
+                  <polygon points="24,10 34,5 40,9 30,14" fill="#d8d2c5" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
+                  <polygon points="24,10 30,14 30,20 24,16" fill="#b8b0a0" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
+                  <!-- Power Jack -->
+                  <polygon points="12,20 19,16 24,19 17,23" fill="#2b2d35" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
+                  <polygon points="12,20 17,23 17,29 12,26" fill="#181a20" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
+                  <!-- ATmega328P DIP -->
+                  <polygon points="26,25 42,17 47,20 31,28" fill="#23252c" stroke="#18213d" stroke-width="1.3" stroke-linejoin="round" />
+                  <!-- Pin headers -->
+                  <polygon points="34,11 52,21 55,19 37,9" fill="#1f2229" stroke="#18213d" stroke-width="1.2" />
+                  <polygon points="18,26 32,34 34,32 20,24" fill="#1f2229" stroke="#18213d" stroke-width="1.2" />
                 </svg>
               </div>
-              <span class="lesson-name">1. MEET THE BOARD</span>
-              <span class="check-icon">✓</span>
+              <span class="lesson-name">1. MEET THE<br />BOARD</span>
+              <span class="arrow-indicator">›</span>
             </div>
 
             <!-- Lesson 2 -->
             <div class="lesson-card" id="lesson-btn-2">
               <div class="lesson-thumb">
-                <span class="led-preview red"></span>
+                <svg viewBox="0 0 36 48" class="thumb-iso-svg">
+                  <!-- Red LED Legs -->
+                  <line x1="15" y1="28" x2="15" y2="44" stroke="#2c3444" stroke-width="2.4" stroke-linecap="round" />
+                  <line x1="21" y1="28" x2="21" y2="42" stroke="#2c3444" stroke-width="2.4" stroke-linecap="round" />
+                  <!-- LED Rim -->
+                  <ellipse cx="18" cy="27" rx="8.5" ry="3.2" fill="#b91c1c" stroke="#18213d" stroke-width="1.6" />
+                  <!-- LED Dome -->
+                  <path d="M11,26 L11,13 A7,7 0 0,1 25,13 L25,26 Z" fill="#ef4444" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M14,12 A4,4 0 0,1 18,9" fill="none" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
               </div>
               <span class="lesson-name">2. BLINK AN LED</span>
               <span class="arrow-indicator">›</span>
@@ -618,7 +647,19 @@
             <!-- Lesson 3 -->
             <div class="lesson-card">
               <div class="lesson-thumb">
-                <span class="btn-preview"></span>
+                <svg viewBox="0 0 48 46" class="thumb-iso-svg">
+                  <!-- Push Button Legs -->
+                  <line x1="10" y1="31" x2="10" y2="37" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                  <line x1="24" y1="38" x2="24" y2="43" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                  <line x1="38" y1="30" x2="38" y2="36" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                  <!-- Housing -->
+                  <polygon points="8,24 24,15 40,24 24,33" fill="#475569" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <polygon points="8,24 24,33 24,38 8,29" fill="#334155" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <polygon points="24,33 40,24 40,29 24,38" fill="#1e293b" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <!-- Red Cap -->
+                  <ellipse cx="24" cy="22" rx="9" ry="5" fill="#dc2626" stroke="#18213d" stroke-width="1.5" />
+                  <ellipse cx="24" cy="18.5" rx="9" ry="5" fill="#ef4444" stroke="#18213d" stroke-width="1.5" />
+                </svg>
               </div>
               <span class="lesson-name">3. PUSH A BUTTON</span>
               <span class="arrow-indicator">›</span>
@@ -627,7 +668,20 @@
             <!-- Lesson 4 -->
             <div class="lesson-card">
               <div class="lesson-thumb">
-                <span class="pot-preview"></span>
+                <svg viewBox="0 0 44 48" class="thumb-iso-svg">
+                  <!-- Potentiometer Pins -->
+                  <line x1="16" y1="38" x2="16" y2="44" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                  <line x1="22" y1="40" x2="22" y2="46" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                  <line x1="28" y1="38" x2="28" y2="44" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                  <!-- Blue Base -->
+                  <polygon points="10,27 22,21 34,27 22,33" fill="#3b82f6" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <polygon points="10,27 22,33 22,40 10,34" fill="#2563eb" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <polygon points="22,33 34,27 34,34 22,40" fill="#1d4ed8" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <!-- Black Rotary Knob -->
+                  <path d="M12,24 L12,12 A10,5.5 0 0,0 32,12 L32,24 A10,5.5 0 0,1 12,24 Z" fill="#1e293b" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <ellipse cx="22" cy="12" rx="10" ry="5.5" fill="#334155" stroke="#18213d" stroke-width="1.6" />
+                  <line x1="22" y1="12" x2="28" y2="9" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
               </div>
               <span class="lesson-name">4. TURN A KNOB</span>
               <span class="arrow-indicator">›</span>
@@ -636,14 +690,24 @@
             <!-- Lesson 5 -->
             <div class="lesson-card">
               <div class="lesson-thumb">
-                <span class="led-preview rgb"></span>
+                <svg viewBox="0 0 40 48" class="thumb-iso-svg">
+                  <!-- RGB LED 4 Legs -->
+                  <path d="M14,27 L10,43" stroke="#2c3444" stroke-width="2.1" stroke-linecap="round" />
+                  <path d="M18,28 L17,45" stroke="#2c3444" stroke-width="2.1" stroke-linecap="round" />
+                  <path d="M22,28 L23,45" stroke="#2c3444" stroke-width="2.1" stroke-linecap="round" />
+                  <path d="M26,27 L30,43" stroke="#2c3444" stroke-width="2.1" stroke-linecap="round" />
+                  <!-- Rim & Purple Dome -->
+                  <ellipse cx="20" cy="27" rx="9" ry="3.2" fill="#7c3aed" stroke="#18213d" stroke-width="1.6" />
+                  <path d="M13,26 L13,13 A7,7 0 0,1 27,13 L27,26 Z" fill="#a855f7" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M16,12 A4,4 0 0,1 20,9" fill="none" stroke="#e9d5ff" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
               </div>
               <span class="lesson-name">5. MIX COLOURS</span>
               <span class="arrow-indicator">›</span>
             </div>
 
             <button class="carousel-next-btn" title="Next lessons">
-              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none">
+              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none">
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </button>
