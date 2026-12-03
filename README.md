@@ -1,40 +1,54 @@
 # Arduino Uno Interactive 3D Simulator
 
-An interactive, browser-based 3D technical simulator and educational exploration workbench for the Arduino Uno Rev3 microcontroller board. Built using TypeScript, Three.js, and WebGL with an editorial technical illustration aesthetic.
+An interactive, browser-based 3D hardware simulator and educational workbench for the **Arduino Uno Rev3** microcontroller board. Built with TypeScript, Three.js, and WebGL using a warm editorial technical illustration aesthetic.
 
 ---
 
 ## Overview
 
-This project provides an interactive simulation environment for learning embedded hardware and circuit fundamentals. The simulator models the Arduino Uno hardware architecture with component accuracy, realistic mechanical motion, procedural silkscreen textures, post-processing technical ink outlines, and real-time execution synchronization with Arduino C++ code.
+This project provides an interactive 3D environment for learning embedded hardware and circuit fundamentals. Every component—from the ATmega328P microcontroller and USB Type-B port to the solderless breadboard, current-limiting resistor, arched Dupont jumper wires, and 5 mm LED—is procedurally modeled in Three.js with real-world proportions, mechanical hover lift, post-processing technical ink outlines, live schematic synchronization, and Arduino C++ code execution.
 
 ---
 
 ## Project Screenshots
 
 ### Initial Loading Screen
-Upon refresh or page load, an editorial loading screen displays the Arduino infinity emblem, animated progress bar, and hardware initialization steps before smoothly collapsing after 2 seconds to reveal the 3D scene.
+Upon page load or refresh, an editorial loading screen displays the Arduino infinity emblem, animated teal progress bar, and hardware initialization steps before smoothly collapsing after 2 seconds to reveal the 3D workbench.
 
 ![Initial Loading Screen](docs/screenshots/loading-screen.png)
 
 ---
 
-### Default Home View (Meet the Board)
-Overview of the Arduino Uno with peripheral technical callout cards, authentic solder mask palette, ENIG gold-plated via pads, and procedural silkscreen.
+### Lesson 1: Meet the Board (Home View)
+Isometric overview of the Arduino Uno Rev3 with warm parchment callout cards framed cleanly around the board perimeter, orthogonal dashed leader lines, ENIG gold-plated pads, procedural silkscreen, and an isometric lessons carousel.
 
 ![Arduino Uno Simulator Overview](docs/screenshots/home-view.png)
 
 ---
 
-### Free Camera Orbit and Dynamic Callout Tags
-When the board is rotated, zoomed, or panned away from the home view, outer cards automatically collapse into compact floating badges positioned adjacent to component 3D anchor points.
+### Lesson 2: Blink an LED (Breadboard & Current Flow)
+Switching to **2. Blink an LED** triggers a choreographed build-in animation—gliding the camera to the workbench, dropping the breadboard, resistor, and 5 mm red LED into place, and drawing the `D13` and `GND` jumper wires along 3D splines—paired with perimeter callout cards and toggleable electrical current flow.
+
+![Lesson 2 Blink an LED](docs/screenshots/lesson2-blink.png)
+
+---
+
+### Interactive Schematic & Live Code Execution
+Toggling **Schematic (C)** opens a live circuit diagram synchronized with the **Try It Yourself** C++ editor and **Serial Monitor**, displaying real-time `HIGH` / `LOW` pin states, animated wire current flow, and LED illumination.
+
+![Interactive Schematic View](docs/screenshots/schematic-view.png)
+
+---
+
+### Free Camera Orbit & Dynamic Callout Tags
+When rotated or zoomed away from the home view, outer callout cards collapse into compact floating tags anchored to their 3D component positions, with balanced 360-degree lighting across all angles.
 
 ![Rotated View with Dynamic Tags](docs/screenshots/rotated-view.png)
 
 ---
 
-### Component Inspector and Selection State
-Clicking any board component triggers a 4.5 mm mechanical lift, renders a cyan selection ring around the component footprint, and displays a docked technical inspector card with leader line and zoom controls.
+### Component Inspector & 3D Mechanical Lift
+Clicking any Arduino Uno or breadboard component triggers a smooth `+4.5 mm` mechanical lift, highlights its footprint with a cyan selection ring, and docks an interactive inspector card with an orthogonal leader line and **Zoom to it** camera focus.
 
 ![Component Inspector](docs/screenshots/component-inspector.png)
 
@@ -42,66 +56,38 @@ Clicking any board component triggers a 4.5 mm mechanical lift, renders a cyan s
 
 ## Core Features
 
-### 1. Procedural Arduino Uno Rev3 3D Hardware Model
-- Modeled to real-world mechanical specifications without heavy external 3D mesh files.
-- Includes discrete hardware components:
-  - ATmega328P dual-inline-package (DIP-28) microcontroller with molded notch and silver pins.
-  - USB Type-B receptacle with metallic chassis and dual square mounting tabs.
-  - 2.1 mm center-positive DC barrel power jack.
-  - SPST tactile reset push-button with depressable red actuator cap.
-  - 16 MHz HC-49/S metal-can crystal oscillator for the USB interface.
-  - 16 MHz ceramic resonator for the main microcontroller clock.
-  - ATmega16U2 QFN-32 USB-to-serial communication interface.
-  - Dual 6-pin ICSP programming header arrays.
-  - Radial aluminum electrolytic bypass capacitors.
-  - Precision 0603 surface-mount resistors, ceramic capacitors, and ferrite beads.
-  - SOT-223 5V low-dropout linear voltage regulator and SOIC-8 operational amplifier.
-  - Female header sockets with individual pin cavities and silkscreen labels.
+### 1. Procedural Arduino Uno Rev3 & Modular Asset Library
+- Modeled to real-world mechanical specifications in modular TypeScript asset builders (`src/assets/`) without heavy external mesh downloads.
+- Includes discrete Uno components: ATmega328P DIP-28 microcontroller, USB Type-B receptacle, 2.1 mm DC barrel jack, tactile reset push-button with depressable cap, 16 MHz crystal and resonator, ATmega16U2 USB-to-serial chip, dual 6-pin ICSP headers, electrolytic bypass capacitors, 0603 SMD parts, voltage regulator, and female pin headers.
 
 ### 2. Technical Illustration & Ink Outline Pass
-- Custom WebGL post-processing pipeline using normal and depth edge detection.
-- Renders precise 1.3 px technical pen contours around all board components.
-- Editorial color palette featuring Arduino navy solder mask, warm cream background (`#f8f1e5`), crisp silkscreen (`#eef0f3`), and gold copper routing traces.
+- Custom WebGL post-processing pipeline (`OutlinePass`) using Sobel normal and depth edge detection for crisp `1.3 px` technical ink contours.
+- Balanced 360-degree studio lighting (`HemisphereLight`, key and opposite fill `DirectionalLight`, and calibrated PMREM `RoomEnvironment`) so surfaces remain clear from every camera angle.
 
-### 3. Dynamic Two-Tier Callout System
-- **Home View Detection (`isHome`):** Calibrated multi-parameter camera detection evaluating azimuth, elevation, zoom level, and target distance.
-- **Periphery Framing:** In home view, 6 detailed editorial cards frame the outer stage with zero overlap onto the board surface.
-- **Dynamic Collapse:** In free orbit mode (when rotated or zoomed), large cards transition to compact floating pill badges (`[ USB PORT ]`, `[ MICROCONTROLLER ]`, `[ DIGITAL PINS ]`, `[ POWER JACK ]`, `[ POWER PINS ]`, `[ ANALOG PINS ]`) locked to projected 3D world anchors.
+### 3. Dynamic Callout System & Hover Interactions
+- **Zero-Overlap Perimeter Framing:** Callout cards scale responsively with the camera zoom (`getLayoutScale`) and clamp cleanly above the floating camera toolbar.
+- **Mechanical Hover Lift:** Hovering any Arduino Uno component or plug-in breadboard part (`led5mm`, `resistor`, `wireD13`, `wireGnd`) smoothly raises it `+4.5 mm`, while the **Breadboard** hover label tracks dynamically alongside the cursor.
+- **Dynamic Collapse:** Orbiting or zooming collapses large cards into compact anchor badges.
 
-### 4. Interactive Component Inspector & 3D Mechanical Lift
-- Multi-target raycasting detects clicks on any discrete board element.
-- The selected part smoothly raises by +4.5 mm on the vertical Y-axis via spring interpolation.
-- A dual-ring cyan (`#1aa3a1`) selection halo wraps the part footprint on the board plane.
-- The inspector card dynamically docks to the opposite corner of the selected component to ensure zero obstruction.
-- An orthogonal dotted cyan leader line tracks from the inspector card base to the component center.
-- The "Zoom to it" control smoothly animates the camera target and zoom directly onto the inspected part.
+### 4. Choreographed Lesson Transitions & Live Simulation
+- **Lesson 2 Build-In Sequence:** Smoothly animates camera framing, breadboard drop-in, resistor/LED placement, and spline wire drawing before handing control to the user.
+- **Manual Run / Stop Control:** Sketches wait for the user to click **Run Sketch** in **Try It Yourself**, highlighting executing `digitalWrite(...)` lines and streaming `D13 -> HIGH` / `D13 -> LOW` logs to the **Serial Monitor**.
+- **Toggleable Current Flow (`F`):** Enables or disables pulsating current flow along the 3D jumper wires and floating `HIGH` / `GND` wire pills.
 
-### 5. Authentic Optiboot Bootloader Sequence
-- Clicking the physical reset button mechanically compresses the actuator cap.
-- Triggering reset initiates the authentic Arduino Optiboot sequence:
-  - Suspends active sketch execution.
-  - Displays a technical reset notification banner.
-  - Drives a triple-flash burst on the onboard amber "L" LED and TX/RX indicators.
-  - Highlights `void setup()` before transitioning into the runtime loop.
+### 5. Live Schematic Overlay (`C`)
+- **Meet the Board Schematic:** Displays the scientifically accurate onboard `D13 -> 1 kOhm -> L (Amber LED) -> GND` circuit.
+- **Blink an LED Schematic:** Displays `ARDUINO D13 -> 220 Ohm -> Red LED -> GND` with live `HIGH` / `LOW` pin state labels and animated current flow on the connecting wires (keeping the resistor symbol solid dark).
 
-### 6. Live C++ Code Runner & Visual Feedback
-- Split-screen workspace integrating a syntax-highlighted Arduino C++ editor alongside the 3D viewport.
-- Real-time line-by-line synchronization highlights `digitalWrite(LED_BUILTIN, HIGH)` and `delay(1000)` during execution.
-- Toggle between the board overview and breadboard circuit wiring view.
-
-### 7. Solderless Prototyping Breadboard & Current Animation
-- Half-size 30-column solderless breadboard with dual positive and negative power distribution rails.
-- Realistic curved jumper wires modeled with Catmull-Rom cubic splines with physical gravity sag.
-- Shader-driven electrical current pulses along wire paths illustrating conventional current flow.
-- Diffused 5 mm red LED with procedural radial light emission across the breadboard surface.
+### 6. Authentic Optiboot Bootloader Sequence
+- Clicking the physical reset button mechanically compresses the actuator cap, displays a reset toast notification, and drives a triple-flash burst on the onboard `"L"` LED and `TX`/`RX` indicators.
 
 ---
 
 ## Technical Architecture
 
-```
+```text
 dilum/
-|-- index.html                   Entry HTML document with stage and UI layout
+|-- index.html                   Entry HTML document, stage layout, and schematic/lesson markup
 |-- package.json                 Project manifest and npm dependencies
 |-- tsconfig.json                TypeScript compiler configuration
 |-- vite.config.ts               Vite bundler configuration
@@ -109,16 +95,21 @@ dilum/
 |   \-- screenshots/             High-resolution application preview images
 |       |-- loading-screen.png
 |       |-- home-view.png
+|       |-- lesson2-blink.png
+|       |-- schematic-view.png
 |       |-- rotated-view.png
 |       \-- component-inspector.png
 \-- src/
-    |-- main.ts                  Main entry point, animation loop, and UI controller
-    |-- kit.js                   Procedural geometries, materials, and board assembly
+    |-- main.ts                  Main entry point, 3D scene, animations, and UI controller
+    |-- kit.js                   Procedural geometries, materials, and OutlinePass renderer
     |-- kit.d.ts                 TypeScript declarations for procedural kit modules
-    |-- style.css                Layout, typography, callouts, and inspector styles
-    |-- audio.ts                 Synthetic Web Audio tactile sound synthesis
-    |-- circuit.ts               Procedural breadboard, jumper wires, and 5mm LED
-    \-- simulation.ts            State machine and sketch execution coordinator
+    |-- style.css                Editorial parchment theme, callouts, schematic, and serial monitor styles
+    \-- assets/                  Modular reusable 3D hardware asset builders
+        |-- uno.ts               Arduino Uno Rev3 board assembly and anchors
+        |-- breadboard.ts        30-column solderless breadboard with power rails
+        |-- components.ts        5 mm LEDs, resistors, and discrete parts
+        |-- wires.ts             Catmull-Rom arched Dupont wires and current flow shader/controller
+        \-- index.ts             Unified barrel exports for all 3D assets
 ```
 
 ---
@@ -126,11 +117,11 @@ dilum/
 ## Technology Stack
 
 - **Language:** TypeScript 5.3
-- **3D Graphics Engine:** Three.js (r160+)
+- **3D Graphics Engine:** Three.js
 - **Build Tooling:** Vite 6
-- **Shaders & Rendering:** WebGL 2.0 with custom post-processing OutlinePass and PMREM RoomEnvironment
-- **Typography:** Barlow Semi Condensed, Plus Jakarta Sans, JetBrains Mono
-- **Audio:** Synthesized sound effects via the Web Audio API (zero external audio files)
+- **Rendering:** WebGL 2.0 with custom `OutlinePass` Sobel edge detection and `PMREMGenerator`
+- **Typography:** Barlow, Barlow Semi Condensed, Plus Jakarta Sans, JetBrains Mono
+- **Audio:** Synthesized tactile sound effects via the Web Audio API (zero external audio files)
 
 ---
 
@@ -141,8 +132,6 @@ dilum/
 - npm (v9.0.0 or higher)
 
 ### Installation
-Clone the repository and install project dependencies:
-
 ```bash
 git clone https://github.com/umesh-dev31/Arduino-UNO.git
 cd Arduino-UNO
@@ -150,24 +139,14 @@ npm install
 ```
 
 ### Development Server
-Start the local Vite development server:
-
 ```bash
 npm run dev
 ```
-
-Navigate to `http://localhost:5173/` in any modern WebGL-compatible browser.
+Open `http://localhost:5173/` in any modern WebGL-compatible browser.
 
 ### Production Build
-To create a minified, production-ready build:
-
 ```bash
 npm run build
-```
-
-The output will be generated in the `dist/` directory. To preview the production bundle locally:
-
-```bash
 npm run preview
 ```
 
@@ -180,23 +159,18 @@ npm run preview
 | Left Click + Drag | 3D Viewport | Orbit and rotate the camera around the board |
 | Right Click + Drag | 3D Viewport | Pan the camera across the horizontal plane |
 | Mouse Wheel | 3D Viewport | Zoom in and out |
-| Left Click | Board Component | Select component, lift +4.5 mm, open Inspector card |
-| Left Click | Empty Canvas | Deselect active component, close Inspector card |
+| Hover | Uno / Breadboard Parts | Smoothly lift plug-in components `+4.5 mm` and show info card |
+| Left Click | Board Component | Select component, lift `+4.5 mm`, open Inspector card |
 | Left Click | Reset Button | Press physical reset button and trigger Optiboot sequence |
 | Rotate CCW / CW | Toolbar Buttons | Step camera azimuth by 15 degrees |
 | Zoom + / - | Toolbar Buttons | Step camera zoom level |
-| Reset Camera (R) | Toolbar Button / Key | Smoothly animate camera back to isometric Home view |
-| Tilt Up / Down | Toolbar Buttons | Adjust vertical elevation angle |
-| Run Sketch Button | Sidebar | Compile and start real-time LED blink simulation |
+| Reset View (`R`) | Toolbar / Key | Smoothly animate camera back to isometric Home view |
+| Current Flow (`F`) | Toolbar / Key | Toggle 3D wire current pulses and `HIGH` / `GND` pills |
+| Schematic (`C`) | Toolbar / Key | Toggle live synchronized circuit schematic overlay |
+| Run / Stop (Play / Stop) | Try It Yourself | Start or stop real-time LED blink execution and Serial Monitor |
 
 ---
 
 ## Design and Attribution
 
 The editorial visual language, technical card styling, and interactive aesthetic of this project are inspired by the open-source creative engineering and technical design of Dilum Sanjaya.
-
----
-
-## License
-
-This project is licensed under the MIT License. See the LICENSE file for details.
