@@ -135,6 +135,14 @@ export function attachWireCurrentFlow(
     speed,
     setFlowing(active: boolean) {
       isFlowing = active;
+      if (active) {
+        mat.map = texture;
+        mat.color.setHex(0xffffff);
+      } else {
+        mat.map = null;
+        mat.color.set(baseColor);
+      }
+      mat.needsUpdate = true;
     },
     update(timeSeconds: number) {
       const dt = Math.min(0.1, Math.max(0, timeSeconds - prevTime));

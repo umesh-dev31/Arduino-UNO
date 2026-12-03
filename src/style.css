@@ -4,16 +4,16 @@
   --bg-surface: #fcf9f2;
   --bg-card: #ffffff;
   --bg-dark: #1b1c22;
-  
+
   --text-main: #2b2520;
   --text-muted: #6f675e;
   --text-dim: #9e9183;
-  
+
   --arduino-teal: #00979c;
   --arduino-blue: #3b5284;
   --accent-cyan: #00a8ad;
   --accent-active-pill: #10b981;
-  
+
   --border-subtle: rgba(70, 50, 30, 0.11);
   --border-strong: rgba(70, 50, 30, 0.22);
   --border-cyan: rgba(0, 168, 173, 0.35);
@@ -63,7 +63,8 @@ body {
   z-index: 20;
 }
 
-.nav-top, .nav-bottom {
+.nav-top,
+.nav-bottom {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -512,36 +513,34 @@ body {
   color: #6b6356;
 }
 
-/* Lesson 2 Compact Technical Cards */
+/* Lesson 2 Compact Technical Cards (same horizontal editorial style as Lesson 1) */
 .callout-card.l2-card {
-  width: 175px;
-  flex-direction: column;
-  gap: 3px;
-  padding: 8px 12px;
-  transform: translate(-50%, -50%);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.callout-card.l2-card:hover {
-  transform: translate(-50%, -50%) scale(1.04);
+.callout-card.l2-card.l2-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
 }
 
 /* Interactive 3D Component Hover Floating Card */
 .hover-part-card {
   position: absolute;
-  transform: translate(-50%, -100%);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  transform: none;
+  background: rgba(252, 248, 240, 0.96);
+  border: 1px solid rgba(150, 134, 110, 0.3);
   border-radius: 8px;
-  padding: 7px 12px;
-  box-shadow: 0 4px 18px rgba(30, 20, 10, 0.14);
+  padding: 8px 12px;
+  box-shadow: 0 4px 16px rgba(45, 35, 20, 0.08);
   pointer-events: none;
   z-index: 25;
-  min-width: 140px;
-  max-width: 220px;
+  min-width: 150px;
+  max-width: 225px;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity 0.15s ease;
 }
 
 .hover-part-card.hidden {
@@ -606,7 +605,7 @@ body {
 /* Camera Controls Toolbar */
 .camera-toolbar {
   position: absolute;
-  bottom: 16px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(252, 248, 240, 0.94);
@@ -752,7 +751,8 @@ body {
   color: #1a2233;
 }
 
-.card-action-btn, .icon-tool-btn {
+.card-action-btn,
+.icon-tool-btn {
   background: transparent;
   border: none;
   color: var(--text-dim);
@@ -762,7 +762,8 @@ body {
   justify-content: center;
 }
 
-.card-action-btn:hover, .icon-tool-btn:hover {
+.card-action-btn:hover,
+.icon-tool-btn:hover {
   color: var(--text-main);
 }
 
@@ -857,10 +858,22 @@ body {
   user-select: none;
 }
 
-.kw { color: #d946ef; font-weight: 600; }
-.fn { color: #2563eb; }
-.cn { color: #0284c7; }
-.num { color: #ea580c; }
+.kw {
+  color: #d946ef;
+  font-weight: 600;
+}
+
+.fn {
+  color: #2563eb;
+}
+
+.cn {
+  color: #0284c7;
+}
+
+.num {
+  color: #ea580c;
+}
 
 .line-highlight {
   background: rgba(0, 151, 156, 0.15);
@@ -1095,8 +1108,13 @@ body {
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .toast-body {
@@ -1239,8 +1257,15 @@ body {
 }
 
 @keyframes insp-in {
-  0% { opacity: 0; transform: translateY(6px) scale(0.96); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .insp-head {
@@ -1308,6 +1333,162 @@ body {
   align-items: center;
   gap: 10px;
   margin-top: 14px;
+}
+
+/* ========================================================
+   Schematic Overlay Card (Top-Left)
+   ======================================================== */
+.schematic-card {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 326px;
+  background: rgba(252, 248, 240, 0.96);
+  border: 1px solid rgba(150, 134, 110, 0.3);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(45, 35, 20, 0.08);
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.schematic-card.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.schematic-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px 14px;
+  border-bottom: 1px solid rgba(150, 134, 110, 0.18);
+}
+
+.schematic-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.schematic-title {
+  font-family: var(--font-condensed);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #1a2138;
+  text-transform: uppercase;
+}
+
+.schematic-sub {
+  font-family: var(--font-condensed);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #8c8577;
+  text-transform: uppercase;
+}
+
+.schematic-body {
+  padding: 10px 14px 12px;
+}
+
+.schematic-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.schematic-wire.is-high {
+  stroke: #e05236;
+  stroke-dasharray: 5 4;
+  animation: schematic-flow 0.6s linear infinite;
+}
+
+@keyframes schematic-flow {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* ========================================================
+   Serial Monitor Panel (Under Try It Yourself)
+   ======================================================== */
+.serial-monitor {
+  margin-top: 10px;
+  border-top: 1px solid rgba(150, 134, 110, 0.2);
+  padding-top: 8px;
+}
+
+.serial-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.serial-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.serial-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+  animation: serial-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes serial-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.serial-title {
+  font-family: var(--font-condensed);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1a2138;
+}
+
+.serial-badge {
+  font-family: var(--font-condensed);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #8c8577;
+}
+
+.serial-close-btn {
+  background: transparent;
+  border: none;
+  color: #8c8577;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.serial-close-btn:hover {
+  color: #1a2138;
+}
+
+.serial-log {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: #4a453e;
+  max-height: 68px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .insp-focus {
@@ -1381,7 +1562,7 @@ body {
 .loader:before {
   content: "";
   background-image: linear-gradient(90deg, rgba(206, 192, 173, 0.32) 1px, transparent 1px),
-                    linear-gradient(rgba(206, 192, 173, 0.32) 1px, transparent 1px);
+    linear-gradient(rgba(206, 192, 173, 0.32) 1px, transparent 1px);
   background-position: 50% 50%;
   background-size: 28px 28px;
   position: absolute;
@@ -1466,8 +1647,13 @@ body {
 }
 
 @keyframes loader-shine {
-  0% { transform: translate(-100%); }
-  100% { transform: translate(300%); }
+  0% {
+    transform: translate(-100%);
+  }
+
+  100% {
+    transform: translate(300%);
+  }
 }
 
 .loader-step {
@@ -1482,5 +1668,3 @@ body {
   font-weight: 600;
   line-height: 18px;
 }
-
-

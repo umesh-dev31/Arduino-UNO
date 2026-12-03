@@ -56,17 +56,22 @@ const scene = new THREE.Scene();
 // Dilum's PMREM RoomEnvironment for realistic metallic/dielectric specular reflections
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
 scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.4;
+scene.environmentIntensity = 0.18;
 pmremGenerator.dispose();
 
 // Hemisphere Light for soft warm ambient fill
-const hemiLight = new THREE.HemisphereLight(0xfffaf3, 0xc2ae90, 0.5);
+const hemiLight = new THREE.HemisphereLight(0xfffaf3, 0xd8c8b0, 0.8);
 scene.add(hemiLight);
 
 // Key Directional Light
-const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.2);
+const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.05);
 keyLight.position.set(-55, 100, 62);
 scene.add(keyLight);
+
+// Opposite Fill Directional Light so 360-degree rotation stays evenly lit
+const fillLight = new THREE.DirectionalLight(0xfffaf2, 0.55);
+fillLight.position.set(60, 95, -58);
+scene.add(fillLight);
 
 // Shadow Directional Light with subtle intensity (soft grounding shadow)
 const shadowLight = new THREE.DirectionalLight(0xffffff, 0.001);
@@ -201,8 +206,21 @@ function findLiftableParent(obj: THREE.Object3D | null): THREE.Object3D | null {
 // 5. Build Ultra-Realistic Solderless Breadboard with Dual Power Rails
 const breadboardGroup = new THREE.Group();
 
+const workbenchLiftables = new Set<THREE.Object3D>();
+function registerLiftablePart(obj: THREE.Object3D, key: string, name: string, desc: string, isWorkbench = false, liftAmount = 4.5) {
+  obj.userData.restY = obj.position.y;
+  obj.userData.currentLift = 0;
+  obj.userData.targetLift = 0;
+  obj.userData.liftAmount = liftAmount;
+  obj.userData.part = { key, name, desc };
+  liftableParts.push(obj);
+  keyToPartMap[key] = obj;
+  if (isWorkbench) workbenchLiftables.add(obj);
+}
+
 const breadboard = buildBreadboard({ cols: 30, rails: true });
 breadboard.position.set(88, -4.0, -50);
+registerLiftablePart(breadboard, 'breadboard', 'BREADBOARD', 'Half-size 30-column solderless prototyping board with ± rails', true, 0);
 const bbAnchor = new THREE.Object3D();
 bbAnchor.position.set(0, 5, 0);
 breadboard.add(bbAnchor);
@@ -231,6 +249,7 @@ const unoGND = unoBoard.position.clone().add(new THREE.Vector3(gndx, gndy, gndz)
 // 220 Ohm Current Limiting Resistor across cols 10 and 14
 const resistor = buildResistor(220);
 resistor.position.copy(bbCol12b);
+registerLiftablePart(resistor, 'resistor', '220 Ω RESISTOR', 'Current-limiting resistor · Red-Red-Brown-Gold bands', true);
 resistor.traverse((c: any) => {
   if (c.isMesh) {
     c.castShadow = true;
@@ -242,6 +261,7 @@ breadboardGroup.add(resistor);
 // 5mm Diffused Red LED in cols 14 (anode) and 15 (cathode)
 const led5mm = buildLED('#e8392e');
 led5mm.position.copy(bbCol14_5c);
+registerLiftablePart(led5mm, 'led5mm', '5 mm RED LED', 'Anode on col 14, cathode on col 15 · Driven by pin 13', true);
 led5mm.traverse((c: any) => {
   if (c.isMesh) {
     c.castShadow = true;
@@ -277,6 +297,7 @@ breadboardGroup.add(ledSurfaceGlow);
 
 // Flexible Arched Jumper Wire (Orange): Uno D13 Header -> Breadboard Column 10 Row A
 const wireD13 = buildWire(unoD13, bbCol10a, '#f0a53a', { arch: 22 });
+registerLiftablePart(wireD13, 'wireD13', 'JUMPER WIRE (D13)', 'Carries digital output signal from Uno D13 to breadboard', true);
 wireD13.traverse((c: any) => {
   if (c.isMesh) {
     c.castShadow = true;
@@ -292,6 +313,7 @@ const wireD13Flow = attachWireCurrentFlow(wireD13, {
   speed: 1.8,
   repeat: 10
 });
+wireD13Flow.setFlowing(false);
 
 // Floating wire pill anchor on D13 wire curve
 const anchorWireD13 = new THREE.Object3D();
@@ -303,6 +325,7 @@ if (pathD13) {
 
 // Flexible Arched Jumper Wire (Navy): Uno GND Header -> Breadboard Column 15 Row A
 const wireGnd = buildWire(unoGND, bbCol15a, '#2f3547', { arch: 26 });
+registerLiftablePart(wireGnd, 'wireGnd', 'JUMPER WIRE (GND)', 'Connects breadboard ground return row to Arduino GND', true);
 wireGnd.traverse((c: any) => {
   if (c.isMesh) {
     c.castShadow = true;
@@ -318,6 +341,7 @@ const wireGndFlow = attachWireCurrentFlow(wireGnd, {
   speed: -1.8,
   repeat: 11
 });
+wireGndFlow.setFlowing(false);
 
 // Floating wire pill anchor on GND wire curve
 const anchorWireGnd = new THREE.Object3D();
@@ -341,7 +365,22 @@ anchorL2LED.position.copy(bbCol14_5c).add(new THREE.Vector3(0, 14, 0));
 breadboardGroup.add(anchorL2LED);
 
 const anchorL2Builtin = new THREE.Object3D();
-anchorL2Builtin.position.set(11, 0.8, 17);
+let lMesh: THREE.Object3D | null = null;
+if (leds && leds.L) {
+  unoBoard.traverse((c: any) => {
+    if (!lMesh && c.isMesh && c.material === leds.L) {
+      lMesh = c;
+    }
+  });
+}
+if (lMesh) {
+  const lBox = new THREE.Box3().setFromObject(lMesh);
+  const lCenter = lBox.getCenter(new THREE.Vector3());
+  unoBoard.worldToLocal(lCenter);
+  anchorL2Builtin.position.copy(lCenter);
+} else {
+  anchorL2Builtin.position.set(11, 0.8, 17);
+}
 unoBoard.add(anchorL2Builtin);
 
 const anchorL2Resistor = new THREE.Object3D();
@@ -647,12 +686,12 @@ const calloutConfigs: BoardCallout[] = [
   {
     anchor: 'power',
     badgeId: 'card-l1-power',
-    x: -198,
-    y: 215,
-    w: 225,
+    x: -215,
+    y: 188,
+    w: 220,
     side: 'top',
-    at: 75,
-    leg: 32,
+    at: 82,
+    leg: 30,
     ring: true
   },
   {
@@ -718,19 +757,72 @@ function projectPoint(obj: THREE.Object3D): { x: number; y: number } {
   };
 }
 
-// Lesson 2 Detailed Technical Callout Cards Configuration (matching reference image)
-interface Lesson2CardConfig {
-  id: string;
-  anchor: THREE.Object3D;
-  offset: { x: number; y: number };
+// Lesson 2 Detailed Technical Callout Cards Configuration (same perimeter editorial style as Lesson 1)
+interface Lesson2CardConfig extends BoardCallout {
+  anchorObj: THREE.Object3D;
 }
 
 const lesson2Cards: Lesson2CardConfig[] = [
-  { id: 'card-l2-gnd', anchor: anchorL2GND, offset: { x: -140, y: -75 } },
-  { id: 'card-l2-pin13', anchor: anchorL2Pin13, offset: { x: 45, y: -75 } },
-  { id: 'card-l2-led', anchor: anchorL2LED, offset: { x: 55, y: -75 } },
-  { id: 'card-l2-builtin', anchor: anchorL2Builtin, offset: { x: -80, y: 65 } },
-  { id: 'card-l2-resistor', anchor: anchorL2Resistor, offset: { x: 80, y: 65 } }
+  {
+    anchor: 'l2-gnd',
+    anchorObj: anchorL2GND,
+    badgeId: 'card-l2-gnd',
+    x: -495,
+    y: -275,
+    w: 228,
+    side: 'right',
+    at: 40,
+    leg: 48,
+    ring: true
+  },
+  {
+    anchor: 'l2-pin13',
+    anchorObj: anchorL2Pin13,
+    badgeId: 'card-l2-pin13',
+    x: -175,
+    y: -295,
+    w: 230,
+    side: 'bottom',
+    at: 86,
+    leg: 36,
+    ring: true
+  },
+  {
+    anchor: 'l2-led',
+    anchorObj: anchorL2LED,
+    badgeId: 'card-l2-led',
+    x: 205,
+    y: -290,
+    w: 225,
+    side: 'bottom',
+    at: 68,
+    leg: 54,
+    ring: true
+  },
+  {
+    anchor: 'l2-builtin',
+    anchorObj: anchorL2Builtin,
+    badgeId: 'card-l2-builtin',
+    x: -480,
+    y: 175,
+    w: 232,
+    side: 'top',
+    at: 132,
+    leg: 40,
+    ring: true
+  },
+  {
+    anchor: 'l2-resistor',
+    anchorObj: anchorL2Resistor,
+    badgeId: 'card-l2-resistor',
+    x: 205,
+    y: 185,
+    w: 225,
+    side: 'left',
+    at: 40,
+    leg: 46,
+    ring: true
+  }
 ];
 
 function updateCallouts() {
@@ -744,7 +836,7 @@ function updateCallouts() {
     // ==========================================
     // Hide Lesson 2 elements
     for (const card of lesson2Cards) {
-      const el = document.getElementById(card.id);
+      const el = document.getElementById(card.badgeId);
       if (el) el.style.display = 'none';
     }
     const pD13 = document.getElementById('pill-wire-d13');
@@ -759,13 +851,17 @@ function updateCallouts() {
 
     const isAtHome = isHome();
     const isInspectorOpen = !!(selectedPart && inspectorCard && inspectorCard.classList.contains('is-on'));
-    const shouldShowLargeCards = isAtHome && !isInspectorOpen;
+    const isSchematicOpen = !!(schematicCard && schematicCard.classList.contains('is-on'));
+    const shouldShowLargeCards = isAtHome && !isInspectorOpen && !isSchematicOpen;
 
     const calloutsLayer = document.getElementById('callouts-layer');
     const tagsLayer = document.getElementById('tags-layer');
 
     if (calloutsLayer) calloutsLayer.classList.toggle('is-free', !shouldShowLargeCards);
-    if (tagsLayer) tagsLayer.classList.toggle('is-free', !isAtHome);
+    if (tagsLayer) {
+      tagsLayer.style.display = 'block';
+      tagsLayer.classList.toggle('is-free', !isAtHome);
+    }
     calloutsSvg.classList.toggle('is-free', !shouldShowLargeCards);
 
     for (const cfg of calloutConfigs) {
@@ -795,7 +891,12 @@ function updateCallouts() {
         const pad = 12;
         badgeX = Math.max(pad, Math.min(w - badgeW - pad, badgeX));
         const badgeH = badgeEl.offsetHeight || 64;
-        badgeY = Math.max(pad, Math.min(h - badgeH - pad, badgeY));
+        const toolbarEl = document.querySelector('.camera-toolbar') as HTMLElement | null;
+        const toolbarW = toolbarEl ? toolbarEl.offsetWidth : 280;
+        const toolbarH = toolbarEl ? toolbarEl.offsetHeight : 38;
+        const overlapsToolbarX = (badgeX + badgeW > cx - toolbarW / 2 - 8) && (badgeX < cx + toolbarW / 2 + 8);
+        const maxBottomY = overlapsToolbarX ? (h - 12 - toolbarH - 10 - badgeH) : (h - badgeH - pad);
+        badgeY = Math.max(pad, Math.min(maxBottomY, badgeY));
 
         badgeEl.style.left = `${badgeX}px`;
         badgeEl.style.top = `${badgeY}px`;
@@ -895,48 +996,96 @@ function updateCallouts() {
       if (badgeEl) badgeEl.style.display = 'none';
     }
 
-    // Position and show Lesson 2 cards
+    const cx = w / 2;
+    const cy = h / 2;
+    const scale = getLayoutScale();
+    const isAtHome = isHome();
+    const isSchematicOpen = !!(schematicCard && schematicCard.classList.contains('is-on'));
+    const showL2Cards = isAtHome && !isSchematicOpen;
+    const calloutsLayer = document.getElementById('callouts-layer');
+    const tagsLayer = document.getElementById('tags-layer');
+    if (tagsLayer) tagsLayer.style.display = 'none';
+    if (calloutsLayer) calloutsLayer.classList.toggle('is-free', !showL2Cards);
+    calloutsSvg.classList.toggle('is-free', !showL2Cards);
+
+    // Position and show Lesson 2 cards with identical editorial leader lines as Lesson 1
     for (const card of lesson2Cards) {
-      const cardEl = document.getElementById(card.id);
-      if (!cardEl || !card.anchor) continue;
-      cardEl.style.display = 'flex';
+      const cardEl = document.getElementById(card.badgeId);
+      if (!cardEl || !card.anchorObj) continue;
 
-      const pt = projectPoint(card.anchor);
-      let cardX = pt.x + card.offset.x;
-      let cardY = pt.y + card.offset.y;
+      const pt = projectPoint(card.anchorObj);
 
-      const pad = 10;
-      const cardW = cardEl.offsetWidth || 175;
-      const cardH = cardEl.offsetHeight || 60;
-      cardX = Math.max(pad, Math.min(w - cardW - pad, cardX));
-      cardY = Math.max(pad, Math.min(h - cardH - pad, cardY));
+      if (showL2Cards) {
+        cardEl.style.display = 'flex';
+        let badgeX = cx + card.x * scale;
+        let badgeY = cy + card.y * scale;
+        const badgeW = Math.max(195, card.w * scale);
 
-      cardEl.style.left = `${cardX}px`;
-      cardEl.style.top = `${cardY}px`;
+        const pad = 12;
+        badgeX = Math.max(pad, Math.min(w - badgeW - pad, badgeX));
+        const badgeH = cardEl.offsetHeight || 64;
+        badgeY = Math.max(pad, Math.min(h - badgeH - pad, badgeY));
 
-      // Leader line from circuit anchor to technical card
-      svgContent += `
-        <circle cx="${pt.x}" cy="${pt.y}" r="3.5" fill="#00a8ad" />
-        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" fill="none" stroke="rgba(0, 168, 173, 0.45)" stroke-width="1.5" />
-        <line x1="${pt.x}" y1="${pt.y}" x2="${cardX}" y2="${cardY}" stroke="rgba(0, 168, 173, 0.45)" stroke-width="1.2" stroke-dasharray="2 2" />
-      `;
+        cardEl.style.left = `${badgeX}px`;
+        cardEl.style.top = `${badgeY}px`;
+        cardEl.style.width = `${badgeW}px`;
+
+        const box = { x: badgeX, y: badgeY, w: badgeW, h: badgeH };
+        const u = getCardContactPoint(card, box, scale);
+        const bend = getLeaderBendPoint(card, u, [pt.x, pt.y], scale);
+        const pathD = `M ${u[0]} ${u[1]} L ${bend[0]} ${bend[1]} L ${pt.x} ${pt.y}`;
+        const isCardHidden = cardEl.classList.contains('l2-hidden');
+
+        if (!isCardHidden) {
+          svgContent += `
+            <g class="leader">
+              <path class="leader-card-path" d="${pathD}" fill="none" stroke="#1d2236" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="butt" />
+              ${card.ring ? `<circle class="leader-card-path" cx="${u[0]}" cy="${u[1]}" r="4.6" fill="#fdf8ef" stroke="#00a8ad" stroke-width="2.4" />` : ''}
+              <g transform="translate(${pt.x}, ${pt.y})">
+                <circle r="12" fill="transparent" />
+                <circle r="7.6" fill="rgba(26, 163, 161, 0.22)" />
+                <circle r="6.4" fill="#e9fbfa" stroke="#00a8ad" stroke-width="3.2" />
+              </g>
+            </g>
+          `;
+        }
+      } else {
+        cardEl.style.display = 'none';
+        svgContent += `
+          <g class="leader">
+            <g transform="translate(${pt.x}, ${pt.y})">
+              <circle r="12" fill="transparent" />
+              <circle r="7.6" fill="rgba(26, 163, 161, 0.22)" />
+              <circle r="6.4" fill="#e9fbfa" stroke="#00a8ad" stroke-width="3.2" />
+            </g>
+          </g>
+        `;
+      }
     }
 
-    // Position and show floating wire pills riding on the curved jumper wires
+    // Position and show floating wire pills riding on the curved jumper wires (only when Current Flow is enabled)
     const pD13 = document.getElementById('pill-wire-d13');
-    if (pD13 && anchorWireD13) {
-      pD13.style.display = 'flex';
-      const ptD13 = projectPoint(anchorWireD13);
-      pD13.style.left = `${ptD13.x}px`;
-      pD13.style.top = `${ptD13.y}px`;
+    if (pD13) {
+      if (showCurrentFlow && anchorWireD13) {
+        pD13.style.display = 'flex';
+        const ptD13 = projectPoint(anchorWireD13);
+        pD13.style.left = `${ptD13.x}px`;
+        pD13.style.top = `${ptD13.y}px`;
+      } else {
+        pD13.style.display = 'none';
+      }
     }
 
     const pGnd = document.getElementById('pill-wire-gnd');
-    if (pGnd && anchorWireGnd) {
-      pGnd.style.display = 'flex';
-      const ptGnd = projectPoint(anchorWireGnd);
-      pGnd.style.left = `${ptGnd.x}px`;
-      pGnd.style.top = `${ptGnd.y}px`;
+    if (pGnd) {
+      if (showCurrentFlow && anchorWireGnd) {
+        pGnd.style.display = 'flex';
+        const ptGnd = projectPoint(anchorWireGnd);
+        pGnd.style.left = `${ptGnd.x}px`;
+        pGnd.style.top = `${ptGnd.y}px`;
+      } else {
+        pGnd.style.display = 'none';
+      }
     }
   }
 
@@ -951,6 +1100,44 @@ const hoverPartCard = document.getElementById('hover-part-card') as HTMLElement;
 const hoverPartTitle = document.getElementById('hover-part-title') as HTMLElement;
 const hoverPartDesc = document.getElementById('hover-part-desc') as HTMLElement;
 let currentlyHoveredPart: THREE.Object3D | null = null;
+const lastPointerStagePos = { x: 0, y: 0 };
+
+function positionHoverCard(targetObj: THREE.Object3D) {
+  if (!hoverPartCard) return;
+  const pt = projectPoint(targetObj);
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+  const cardW = hoverPartCard.offsetWidth || 210;
+  const cardH = hoverPartCard.offsetHeight || 64;
+  const pad = 14;
+
+  let x: number;
+  let y: number;
+
+  if (targetObj === breadboard) {
+    // Follow along the cursor with smart edge-flipping so it never covers what's under the cursor
+    x = lastPointerStagePos.x + 22;
+    if (x + cardW > w - pad) {
+      x = lastPointerStagePos.x - cardW - 18;
+    }
+    y = lastPointerStagePos.y + 14;
+    if (y + cardH > h - pad) {
+      y = lastPointerStagePos.y - cardH - 14;
+    }
+  } else {
+    // Place cleanly to the right (or left if near right edge) of the hovered component
+    x = pt.x + 28;
+    if (x + cardW > w - pad) {
+      x = pt.x - cardW - 28;
+    }
+    y = pt.y - 12;
+  }
+
+  x = Math.max(pad, Math.min(w - cardW - pad, x));
+  y = Math.max(pad, Math.min(h - cardH - pad, y));
+  hoverPartCard.style.left = `${x}px`;
+  hoverPartCard.style.top = `${y}px`;
+}
 
 let isResetPressed = false;
 let isDragging = false;
@@ -971,8 +1158,10 @@ function showTooltip(e: PointerEvent, title: string, desc: string) {
 
 function checkInteractiveHover(e: PointerEvent): boolean {
   const rect = container.getBoundingClientRect();
-  mouse.x = ((e.clientX - rect.left) / container.clientWidth) * 2 - 1;
-  mouse.y = -((e.clientY - rect.top) / container.clientHeight) * 2 + 1;
+  lastPointerStagePos.x = e.clientX - rect.left;
+  lastPointerStagePos.y = e.clientY - rect.top;
+  mouse.x = (lastPointerStagePos.x / container.clientWidth) * 2 - 1;
+  mouse.y = -(lastPointerStagePos.y / container.clientHeight) * 2 + 1;
 
   raycaster.setFromCamera(mouse, camera);
 
@@ -984,9 +1173,7 @@ function checkInteractiveHover(e: PointerEvent): boolean {
     if (hoverPartDesc) hoverPartDesc.textContent = 'Restarts your sketch from the top.';
     if (hoverPartCard) {
       hoverPartCard.classList.remove('hidden');
-      const pt = projectPoint(resetButtonObj || resetCapMesh!);
-      hoverPartCard.style.left = `${pt.x}px`;
-      hoverPartCard.style.top = `${pt.y - 35}px`;
+      positionHoverCard(resetButtonObj || resetCapMesh!);
     }
     return true;
   }
@@ -1016,9 +1203,7 @@ function checkInteractiveHover(e: PointerEvent): boolean {
     if (hoverPartDesc) hoverPartDesc.textContent = info.desc || '';
     if (hoverPartCard) {
       hoverPartCard.classList.remove('hidden');
-      const pt = projectPoint(currentlyHoveredPart);
-      hoverPartCard.style.left = `${pt.x}px`;
-      hoverPartCard.style.top = `${pt.y - 35}px`;
+      positionHoverCard(currentlyHoveredPart);
     }
     partTooltip.classList.add('hidden');
     return false;
@@ -1027,25 +1212,20 @@ function checkInteractiveHover(e: PointerEvent): boolean {
   }
 
   // 3. Check Other Interactive Workbench Objects (when breadboard is visible)
-  if (breadboardGroup.visible) {
-    const interactiveTargets = [
-      { obj: breadboard, title: 'BREADBOARD', desc: 'Half-size 30-column solderless prototyping board with ± rails' },
-      { obj: resistor, title: '220 Ω RESISTOR', desc: 'Current-limiting resistor · Red-Red-Brown-Gold bands' },
-      { obj: led5mm, title: '5 mm RED LED', desc: 'Anode on col 14, cathode on col 15 · Driven by pin 13' },
-      { obj: wireD13, title: 'JUMPER WIRE (D13)', desc: 'Carries digital output signal from Uno D13 to breadboard' },
-      { obj: wireGnd, title: 'JUMPER WIRE (GND)', desc: 'Connects breadboard ground return row to Arduino GND' }
-    ];
+  if (breadboardGroup.visible && !lesson2Anim) {
+    const interactiveTargets = [led5mm, resistor, wireD13, wireGnd, breadboard];
 
-    for (const item of interactiveTargets) {
-      if (raycaster.intersectObject(item.obj, true).length > 0) {
-        if (!isDragging) container.style.cursor = 'help';
-        if (hoverPartTitle) hoverPartTitle.textContent = item.title;
-        if (hoverPartDesc) hoverPartDesc.textContent = item.desc;
+    for (const obj of interactiveTargets) {
+      if (raycaster.intersectObject(obj, true).length > 0) {
+        currentlyHoveredPart = obj;
+        obj.userData.targetLift = obj.userData.liftAmount ?? 4.5;
+        if (!isDragging) container.style.cursor = 'pointer';
+        const info = obj.userData.part || { name: 'COMPONENT', desc: '' };
+        if (hoverPartTitle) hoverPartTitle.textContent = info.name;
+        if (hoverPartDesc) hoverPartDesc.textContent = info.desc;
         if (hoverPartCard) {
           hoverPartCard.classList.remove('hidden');
-          const pt = projectPoint(item.obj);
-          hoverPartCard.style.left = `${pt.x}px`;
-          hoverPartCard.style.top = `${pt.y - 35}px`;
+          positionHoverCard(obj);
         }
         partTooltip.classList.add('hidden');
         return false;
@@ -1192,7 +1372,7 @@ window.addEventListener('pointermove', (e) => {
   if (!isDragging) return;
 
   cameraView.azimuth -= dx * 0.008;
-  cameraView.elevation = Math.max(15 * DEG2RAD, Math.min(80 * DEG2RAD, cameraView.elevation + dy * 0.008));
+  cameraView.elevation = Math.max(26 * DEG2RAD, Math.min(80 * DEG2RAD, cameraView.elevation + dy * 0.008));
   updateCamera();
 });
 
@@ -1240,6 +1420,84 @@ container.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 container.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Schematic Overlay Card Toggle & Sync
+const schematicCard = document.getElementById('schematic-card');
+const schematicSub = document.getElementById('schematic-sub');
+const schematicSvgL1 = document.getElementById('schematic-svg-l1');
+const schematicSvgL2 = document.getElementById('schematic-svg-l2');
+const camSchematicBtn = document.getElementById('cam-schematic');
+const schematicCloseBtn = document.getElementById('schematic-close');
+const schematicLedDiode = document.getElementById('schematic-led-diode');
+const schematicLedRays = document.getElementById('schematic-led-rays');
+const schematicPinState = document.getElementById('schematic-pin-state');
+const schematicL1LedDiode = document.getElementById('schematic-l1-led-diode');
+const schematicL1LedRays = document.getElementById('schematic-l1-led-rays');
+const schematicL1PinState = document.getElementById('schematic-l1-pin-state');
+const schematicWires = document.querySelectorAll('.schematic-wire');
+const serialMonitor = document.getElementById('serial-monitor');
+const serialLog = document.getElementById('serial-log');
+const serialCloseBtn = document.getElementById('serial-close');
+let serialHiddenByUser = false;
+
+serialCloseBtn?.addEventListener('click', () => {
+  serialHiddenByUser = true;
+  if (serialMonitor) serialMonitor.style.display = 'none';
+});
+
+function appendSerialLine(text: string) {
+  if (!serialLog) return;
+  const row = document.createElement('div');
+  row.textContent = text;
+  serialLog.appendChild(row);
+  while (serialLog.children.length > 24) {
+    serialLog.removeChild(serialLog.firstChild!);
+  }
+  serialLog.scrollTop = serialLog.scrollHeight;
+}
+
+function syncSchematicContent() {
+  const isL2 = breadboardGroup.visible;
+  if (schematicSub) schematicSub.textContent = isL2 ? 'BLINK AN LED' : 'MEET THE BOARD';
+  if (schematicSvgL1) schematicSvgL1.style.display = isL2 ? 'none' : 'block';
+  if (schematicSvgL2) schematicSvgL2.style.display = isL2 ? 'block' : 'none';
+}
+
+function toggleSchematic(force?: boolean) {
+  if (!schematicCard) return;
+  const next = force !== undefined ? force : !schematicCard.classList.contains('is-on');
+  syncSchematicContent();
+  schematicCard.classList.toggle('is-on', next);
+  schematicCard.setAttribute('aria-hidden', String(!next));
+  camSchematicBtn?.classList.toggle('active-pill', next);
+  updateCallouts();
+}
+
+camSchematicBtn?.addEventListener('click', () => toggleSchematic());
+schematicCloseBtn?.addEventListener('click', () => toggleSchematic(false));
+
+const camCurrentFlowBtn = document.getElementById('cam-current-flow');
+let showCurrentFlow = true;
+
+function toggleCurrentFlow(force?: boolean) {
+  showCurrentFlow = force !== undefined ? force : !showCurrentFlow;
+  camCurrentFlowBtn?.classList.toggle('active-pill', showCurrentFlow);
+  wireD13Flow.setFlowing(showCurrentFlow && ledState);
+  wireGndFlow.setFlowing(showCurrentFlow && ledState);
+  updateCallouts();
+}
+
+camCurrentFlowBtn?.addEventListener('click', () => toggleCurrentFlow());
+
+window.addEventListener('keydown', (e) => {
+  const tag = (e.target as HTMLElement)?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === 'c' || e.key === 'C') {
+    toggleSchematic();
+  } else if (e.key === 'f' || e.key === 'F') {
+    toggleCurrentFlow();
+  }
+});
 
 // Camera Toolbar Buttons
 document.getElementById('cam-rot-ccw')?.addEventListener('click', () => {
@@ -1314,7 +1572,7 @@ document.getElementById('cam-tilt-up')?.addEventListener('click', () => {
   updateCamera();
 });
 document.getElementById('cam-tilt-down')?.addEventListener('click', () => {
-  cameraView.elevation = Math.max(15 * DEG2RAD, cameraView.elevation - 8 * DEG2RAD);
+  cameraView.elevation = Math.max(26 * DEG2RAD, cameraView.elevation - 8 * DEG2RAD);
   updateCamera();
 });
 
@@ -1350,9 +1608,37 @@ function setLedState(state: boolean) {
   setLEDState(led5mm, state);
   ledSurfaceGlow.material.opacity = state ? 0.65 : 0.0;
 
-  // 3. Electrical Current Flow in Wires
-  wireD13Flow.setFlowing(state);
-  wireGndFlow.setFlowing(state);
+  // 3. Electrical Current Flow in Wires (respecting Current Flow toggle)
+  wireD13Flow.setFlowing(showCurrentFlow && state);
+  wireGndFlow.setFlowing(showCurrentFlow && state);
+
+  // Sync Schematic LED Diode, Pin State Label, and Animated Wire Current (Lesson 1 & 2)
+  if (schematicLedDiode) {
+    schematicLedDiode.setAttribute('fill', state ? '#ff3b30' : '#b8322a');
+  }
+  if (schematicLedRays) {
+    schematicLedRays.setAttribute('opacity', state ? '1' : '0.28');
+  }
+  if (schematicPinState) {
+    schematicPinState.textContent = state ? 'HIGH' : 'LOW';
+    schematicPinState.setAttribute('fill', state ? '#d64527' : '#8c8577');
+  }
+  if (schematicL1LedDiode) {
+    schematicL1LedDiode.setAttribute('fill', state ? '#fbbf24' : '#c98a1e');
+  }
+  if (schematicL1LedRays) {
+    schematicL1LedRays.setAttribute('opacity', state ? '1' : '0.28');
+  }
+  if (schematicL1PinState) {
+    schematicL1PinState.textContent = state ? 'HIGH' : 'LOW';
+    schematicL1PinState.setAttribute('fill', state ? '#d64527' : '#8c8577');
+  }
+  schematicWires.forEach(w => w.classList.toggle('is-high', state));
+
+  // Append to Serial Monitor when sketch is running
+  if (isRunning) {
+    appendSerialLine(state ? 'D13 -> HIGH' : 'D13 -> LOW');
+  }
 
   // 4. Update Floating Wire Pill Status (● HIGH / LOW)
   const pillD13 = document.getElementById('pill-wire-d13');
@@ -1380,72 +1666,221 @@ function startSketchLoop() {
   }, 750);
 }
 
-btnRunSketch.addEventListener('click', () => {
-  isRunning = !isRunning;
-  btnRunSketch.classList.toggle('running', isRunning);
+function stopSketch() {
+  isRunning = false;
+  btnRunSketch.classList.remove('running');
+  btnRunSketch.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
+  btnRunSketch.title = 'Run Sketch';
+  if (blinkInterval) clearInterval(blinkInterval);
+  blinkInterval = null;
+  if (serialMonitor) serialMonitor.style.display = 'none';
+  setLedState(false);
+  lineHigh?.classList.remove('line-highlight');
+  lineLow?.classList.remove('line-highlight');
+}
 
-  if (isRunning) {
+btnRunSketch.addEventListener('click', () => {
+  if (!isRunning) {
+    isRunning = true;
+    btnRunSketch.classList.add('running');
+    btnRunSketch.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg>';
+    btnRunSketch.title = 'Stop Sketch';
+    serialHiddenByUser = false;
+    if (serialMonitor) serialMonitor.style.display = 'block';
+    if (serialLog) serialLog.innerHTML = '';
+    setLedState(true);
     startSketchLoop();
   } else {
-    if (blinkInterval) clearInterval(blinkInterval);
-    setLedState(false);
-    lineHigh?.classList.remove('line-highlight');
-    lineLow?.classList.remove('line-highlight');
+    stopSketch();
   }
 });
 
-// 12. Lesson Carousel Interaction
+// 12. Lesson Carousel Interaction & Choreographed Transition
 const lessonBtn1 = document.getElementById('lesson-btn-1');
 const lessonBtn2 = document.getElementById('lesson-btn-2');
 
+interface Lesson2AnimState {
+  startTime: number;
+  sketchStarted: boolean;
+}
+let lesson2Anim: Lesson2AnimState | null = null;
+
+function setWireDrawProgress(wireGroup: THREE.Group, progress: number) {
+  const p = Math.max(0, Math.min(1, progress));
+  let tubeIndex = 0;
+  wireGroup.traverse((c: any) => {
+    if (!c.isMesh || !c.geometry) return;
+    if (c.geometry.type === 'TubeGeometry') {
+      const total = c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count;
+      const drawCount = Math.floor((total * p) / 6) * 6;
+      c.geometry.setDrawRange(0, p >= 0.995 ? Infinity : Math.max(0, drawCount));
+      c.visible = p > 0.01;
+      tubeIndex++;
+    } else {
+      // Show start connector immediately when wire begins, end connector when wire arrives
+      const pos = c.position;
+      const isEndB = pos.x > 40;
+      c.visible = isEndB ? p >= 0.92 : p > 0.01;
+    }
+  });
+  void tubeIndex;
+}
+
+function resetLesson2RestState() {
+  breadboard.position.set(88, -4.0, -50);
+  breadboard.scale.setScalar(1.0);
+  breadboard.visible = true;
+  resistor.position.copy(bbCol12b);
+  resistor.visible = true;
+  led5mm.position.copy(bbCol14_5c);
+  led5mm.visible = true;
+  wireD13.position.y = wireD13.userData.restY || 0;
+  wireGnd.position.y = wireGnd.userData.restY || 0;
+  wireD13.visible = true;
+  wireGnd.visible = true;
+  workbenchLiftables.forEach(part => {
+    part.userData.currentLift = 0;
+    part.userData.targetLift = 0;
+  });
+  setWireDrawProgress(wireD13, 1);
+  setWireDrawProgress(wireGnd, 1);
+  for (const card of lesson2Cards) {
+    document.getElementById(card.badgeId)?.classList.remove('l2-hidden');
+  }
+}
+
 lessonBtn1?.addEventListener('click', () => {
+  if (isRunning) stopSketch();
   lessonBtn1.classList.add('active');
   lessonBtn2?.classList.remove('active');
+  lesson2Anim = null;
   activePreset = 'uno';
+  resetLesson2RestState();
   breadboardGroup.visible = false;
   gridMat.uniforms.center.value.set(0, 0);
   gridMat.uniforms.inner.value = 38.0;
   gridMat.uniforms.outer.value = 110.0;
   shadowLight.target.position.set(0, 0, 0);
   const p = cameraPresets.uno;
-  cameraView.azimuth = p.azimuth;
-  cameraView.elevation = p.elevation;
-  cameraView.zoom = getPresetZoom('uno');
-  cameraView.target.copy(p.target);
-  updateCamera();
+  animateCameraTo({
+    target: p.target,
+    zoom: getPresetZoom('uno'),
+    azimuth: p.azimuth,
+    elevation: p.elevation
+  }, 750);
   const bEl = document.getElementById('badge-breadboard');
   if (bEl) bEl.style.display = 'none';
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'none';
+  syncSchematicContent();
 });
 
 lessonBtn2?.addEventListener('click', () => {
+  if (isRunning) stopSketch();
   lessonBtn2.classList.add('active');
   lessonBtn1?.classList.remove('active');
   activePreset = 'workbench';
   breadboardGroup.visible = true;
+
+  // Prepare choreographed Lesson 2 build-in sequence
+  breadboard.position.set(88, 38, -50);
+  breadboard.scale.setScalar(0.72);
+  resistor.visible = false;
+  led5mm.visible = false;
+  wireD13.visible = false;
+  wireGnd.visible = false;
+  setWireDrawProgress(wireD13, 0);
+  setWireDrawProgress(wireGnd, 0);
+
+  // Stagger-hide Lesson 2 callout cards at start of transition
+  for (const card of lesson2Cards) {
+    document.getElementById(card.badgeId)?.classList.add('l2-hidden');
+  }
+
+  lesson2Anim = {
+    startTime: performance.now(),
+    sketchStarted: false
+  };
+
   gridMat.uniforms.center.value.set(38, -24);
   gridMat.uniforms.inner.value = 65.0;
   gridMat.uniforms.outer.value = 185.0;
   shadowLight.target.position.set(38, 0, -24);
   const p = cameraPresets.workbench;
-  cameraView.azimuth = p.azimuth;
-  cameraView.elevation = p.elevation;
-  cameraView.zoom = getPresetZoom('workbench');
-  cameraView.target.copy(p.target);
-  updateCamera();
+  animateCameraTo({
+    target: p.target,
+    zoom: getPresetZoom('workbench'),
+    azimuth: p.azimuth,
+    elevation: p.elevation
+  }, 900);
   const bEl = document.getElementById('badge-breadboard');
   if (bEl) bEl.style.display = 'flex';
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'block';
-  if (!isRunning) {
-    btnRunSketch.click();
-  }
+  syncSchematicContent();
 });
 
 // 13. Animation Render Loop
 function animate() {
   requestAnimationFrame(animate);
+
+  // Choreographed Lesson 2 build-in sequence (breadboard drop -> parts -> wires -> cards)
+  if (lesson2Anim) {
+    const elapsed = performance.now() - lesson2Anim.startTime;
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+    // 1. Breadboard drops from above (0ms -> 520ms)
+    const bbT = easeOutCubic(elapsed / 520);
+    breadboard.position.y = THREE.MathUtils.lerp(38, -4.0, bbT);
+    breadboard.scale.setScalar(THREE.MathUtils.lerp(0.72, 1.0, bbT));
+
+    // 2. Resistor drops into breadboard (380ms -> 680ms)
+    if (elapsed >= 380) {
+      resistor.visible = true;
+      const rT = easeOutCubic((elapsed - 380) / 300);
+      resistor.position.set(bbCol12b.x, bbCol12b.y + THREE.MathUtils.lerp(18, 0, rT), bbCol12b.z);
+    }
+
+    // 3. LED drops into breadboard (500ms -> 820ms)
+    if (elapsed >= 500) {
+      led5mm.visible = true;
+      const lT = easeOutCubic((elapsed - 500) / 320);
+      led5mm.position.set(bbCol14_5c.x, bbCol14_5c.y + THREE.MathUtils.lerp(22, 0, lT), bbCol14_5c.z);
+    }
+
+    // 4. Orange D13 wire draws along spline (680ms -> 1080ms)
+    if (elapsed >= 680) {
+      wireD13.visible = true;
+      setWireDrawProgress(wireD13, easeOutCubic((elapsed - 680) / 400));
+    }
+
+    // 5. Navy GND wire draws along spline (860ms -> 1240ms)
+    if (elapsed >= 860) {
+      wireGnd.visible = true;
+      setWireDrawProgress(wireGnd, easeOutCubic((elapsed - 860) / 380));
+    }
+
+    // 6. Staggered reveal of Lesson 2 callout cards
+    const cardRevealTimes: Record<string, number> = {
+      'card-l2-gnd': 550,
+      'card-l2-pin13': 700,
+      'card-l2-led': 820,
+      'card-l2-resistor': 960,
+      'card-l2-builtin': 1120
+    };
+    for (const [id, revealAt] of Object.entries(cardRevealTimes)) {
+      if (elapsed >= revealAt) {
+        document.getElementById(id)?.classList.remove('l2-hidden');
+      }
+    }
+
+    // 7. Complete build-in sequence (user clicks Run Sketch to start blinking)
+    if (elapsed >= 1260 && !lesson2Anim.sketchStarted) {
+      lesson2Anim.sketchStarted = true;
+      resetLesson2RestState();
+      lesson2Anim = null;
+    }
+  }
 
   // Camera animation interpolation (smooth glide on reset or focus)
   if (cameraTween) {
@@ -1471,10 +1906,11 @@ function animate() {
     }
   }
 
-  // Smooth mechanical spring lift for hovered/selected Uno components (+4.5 mm)
+  // Smooth mechanical spring lift for hovered/selected Uno & breadboard components (+4.5 mm)
   liftableParts.forEach(part => {
+    if (lesson2Anim && workbenchLiftables.has(part)) return;
     const cur = part.userData.currentLift || 0;
-    const target = (part === selectedPart) ? 4.5 : (part.userData.targetLift || 0);
+    const target = (part === selectedPart) ? (part.userData.liftAmount ?? 4.5) : (part.userData.targetLift || 0);
     const next = cur + (target - cur) * 0.24;
     part.userData.currentLift = next;
     part.position.y = part.userData.restY + next;
@@ -1488,16 +1924,14 @@ function animate() {
     selectionRing.position.z = center.z;
   }
 
-  // Keep hover card pinned above moving component
+  // Keep hover card pinned beside moving component
   if (currentlyHoveredPart && hoverPartCard && !hoverPartCard.classList.contains('hidden')) {
-    const pt = projectPoint(currentlyHoveredPart);
-    hoverPartCard.style.left = `${pt.x}px`;
-    hoverPartCard.style.top = `${pt.y - 35}px`;
+    positionHoverCard(currentlyHoveredPart);
   }
 
   // Animate dynamic electrical current pulses along curved jumper wires
   const time = performance.now() * 0.001;
-  if (isRunning && ledState) {
+  if (showCurrentFlow && isRunning && ledState) {
     wireD13Flow.update(time);
     wireGndFlow.update(time);
   }
@@ -1555,6 +1989,10 @@ if (loaderEl && loaderFillEl && loaderStepEl) {
     // Keep loader frozen for visual inspection/screenshot
     loaderFillEl.style.transform = 'scaleX(0.55)';
     loaderStepEl.textContent = 'BUILDING THE BOARD';
+  } else if (urlParams.get('lesson') === '2') {
+    loaderEl.classList.add('is-done');
+    resize(true);
+    updateCallouts();
   } else {
     loaderFillEl.style.transform = 'scaleX(0.18)';
     loaderStepEl.textContent = 'LOADING 3D VIEW';
@@ -1583,6 +2021,33 @@ if (loaderEl && loaderFillEl && loaderStepEl) {
       }, 280);
     }, 1720);
   }
+}
+
+const testLesson = urlParams.get('lesson');
+if (testLesson === '2') {
+  lessonBtn2?.classList.add('active');
+  lessonBtn1?.classList.remove('active');
+  activePreset = 'workbench';
+  breadboardGroup.visible = true;
+  resetLesson2RestState();
+  gridMat.uniforms.center.value.set(38, -24);
+  gridMat.uniforms.inner.value = 65.0;
+  gridMat.uniforms.outer.value = 185.0;
+  shadowLight.target.position.set(38, 0, -24);
+  const p = cameraPresets.workbench;
+  cameraView.azimuth = p.azimuth;
+  cameraView.elevation = p.elevation;
+  cameraView.zoom = getPresetZoom('workbench');
+  cameraView.target.copy(p.target);
+  updateCamera();
+  const bEl = document.getElementById('badge-breadboard');
+  if (bEl) bEl.style.display = 'flex';
+  const mBb = document.getElementById('minimap-bb');
+  if (mBb) mBb.style.display = 'block';
+}
+
+if (urlParams.get('schematic') === '1') {
+  toggleSchematic(true);
 }
 
 animate();
