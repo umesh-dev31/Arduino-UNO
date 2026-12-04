@@ -367,21 +367,15 @@ anchorL2LED.position.copy(bbCol14_5c).add(new THREE.Vector3(0, 14, 0));
 breadboardGroup.add(anchorL2LED);
 
 const anchorL2Builtin = new THREE.Object3D();
-let lMesh: THREE.Object3D | null = null;
-if (leds && leds.L) {
-  unoBoard.traverse((c: any) => {
-    if (!lMesh && c.isMesh && c.material === leds.L) {
-      lMesh = c;
-    }
-  });
-}
-if (lMesh) {
-  const lBox = new THREE.Box3().setFromObject(lMesh);
+unoBoard.updateMatrixWorld(true);
+const lPartObj = keyToPartMap['L'];
+if (lPartObj) {
+  const lBox = new THREE.Box3().setFromObject(lPartObj);
   const lCenter = lBox.getCenter(new THREE.Vector3());
   unoBoard.worldToLocal(lCenter);
   anchorL2Builtin.position.copy(lCenter);
 } else {
-  anchorL2Builtin.position.set(11, 0.8, 17);
+  anchorL2Builtin.position.set(-7.5, 0.9, -15.5);
 }
 unoBoard.add(anchorL2Builtin);
 
@@ -1241,8 +1235,10 @@ function updateCallouts() {
 
     const calloutsLayer = document.getElementById('callouts-layer');
     const tagsLayer = document.getElementById('tags-layer');
+    const l2TagsLayer = document.getElementById('l2-tags-layer');
 
     if (calloutsLayer) calloutsLayer.classList.toggle('is-free', !shouldShowLargeCards);
+    if (l2TagsLayer) l2TagsLayer.style.display = 'none';
     if (tagsLayer) {
       tagsLayer.style.display = 'block';
       tagsLayer.classList.toggle('is-free', !isAtHome);
@@ -1332,31 +1328,6 @@ function updateCallouts() {
       }
     }
 
-    // Dynamic Inspector Leader Line to Selected Part (Left-side docked card)
-    if (selectedPart && inspectorCard && inspectorCard.classList.contains('is-on')) {
-      const pt = projectPoint(selectedPart);
-      inspectorCard.style.left = '16px';
-      inspectorCard.style.right = 'auto';
-      inspectorCard.style.top = '16px';
-
-      const cardRect = inspectorCard.getBoundingClientRect();
-      const containerRect = container.getBoundingClientRect();
-      const cardX = cardRect.right - containerRect.left;
-      const cardY = cardRect.top - containerRect.top + cardRect.height / 2;
-
-      const exitX = cardRect.left - containerRect.left + 50;
-      const exitY = cardRect.bottom - containerRect.top;
-      const pathD = pt.y > exitY + 8
-        ? `M ${exitX} ${exitY} L ${exitX} ${Math.min(pt.y - 4, exitY + 22)} L ${pt.x} ${pt.y}`
-        : `M ${cardX} ${cardY} L ${pt.x} ${pt.y}`;
-
-      svgContent += `
-        <g class="insp-leader is-on">
-          <path d="${pathD}" />
-          <circle cx="${pt.x}" cy="${pt.y}" r="4.6" class="dot-end" />
-        </g>
-      `;
-    }
   } else {
     // ==========================================
     // LESSON 2: BLINK AN LED (Circuit Cards & Wire Pills)
@@ -1376,16 +1347,27 @@ function updateCallouts() {
     const showL2Cards = isAtHome && !isSchematicOpen && !isInspectorOpen;
     const calloutsLayer = document.getElementById('callouts-layer');
     const tagsLayer = document.getElementById('tags-layer');
+    const l2TagsLayer = document.getElementById('l2-tags-layer');
     if (tagsLayer) tagsLayer.style.display = 'none';
+    if (l2TagsLayer) {
+      l2TagsLayer.style.display = 'block';
+      l2TagsLayer.classList.toggle('is-free', !showL2Cards);
+    }
     if (calloutsLayer) calloutsLayer.classList.toggle('is-free', !showL2Cards);
     calloutsSvg.classList.toggle('is-free', !showL2Cards);
 
     // Position and show Lesson 2 cards with identical editorial leader lines as Lesson 1
     for (const card of lesson2Cards) {
       const cardEl = document.getElementById(card.badgeId);
+      const tagEl = document.getElementById(`tag-${card.anchor}`);
       if (!cardEl || !card.anchorObj) continue;
 
       const pt = projectPoint(card.anchorObj);
+
+      if (tagEl) {
+        const tagOffsetX = card.anchor === 'l2-gnd' ? -56 : 13;
+        tagEl.style.transform = `translate(${Math.round(pt.x + tagOffsetX)}px, ${Math.round(pt.y - 13)}px)`;
+      }
 
       if (showL2Cards) {
         cardEl.style.display = 'flex';
@@ -1459,6 +1441,32 @@ function updateCallouts() {
         pGnd.style.display = 'none';
       }
     }
+  }
+
+  // Dynamic Inspector Leader Line to Selected Part (shared across Lesson 1 & Lesson 2)
+  if (selectedPart && inspectorCard && inspectorCard.classList.contains('is-on')) {
+    const pt = projectPoint(selectedPart);
+    inspectorCard.style.left = '16px';
+    inspectorCard.style.right = 'auto';
+    inspectorCard.style.top = '16px';
+
+    const cardRect = inspectorCard.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const cardRight = cardRect.right - containerRect.left;
+    const cardY = cardRect.top - containerRect.top + cardRect.height / 2;
+    const exitX = cardRect.left - containerRect.left + 50;
+    const exitY = cardRect.bottom - containerRect.top;
+
+    const pathD = (pt.y > exitY + 8 && pt.x < cardRight + 30)
+      ? `M ${exitX} ${exitY} L ${exitX} ${Math.min(pt.y - 4, exitY + 22)} L ${pt.x} ${pt.y}`
+      : `M ${cardRight} ${cardY} L ${cardRight + 22} ${cardY} L ${pt.x} ${pt.y}`;
+
+    svgContent += `
+      <g class="insp-leader is-on">
+        <path d="${pathD}" />
+        <circle cx="${pt.x}" cy="${pt.y}" r="4.6" class="dot-end" />
+      </g>
+    `;
   }
 
   calloutsSvg.innerHTML = svgContent;
@@ -1935,6 +1943,20 @@ document.getElementById('cam-reset')?.addEventListener('click', () => {
     azimuth: preset.azimuth,
     elevation: preset.elevation
   }, 700);
+});
+
+// Wire up Lesson 2 compact tag badges for component selection
+document.querySelectorAll('#l2-tags-layer .tag').forEach(tag => {
+  const l2Key = tag.getAttribute('data-l2-key');
+  if (!l2Key) return;
+  tag.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (l2Key === 'l2-led') selectPart(led5mm, 'led5mm');
+    else if (l2Key === 'l2-resistor') selectPart(resistor, 'resistor');
+    else if (l2Key === 'l2-builtin') selectPart(anchorL2Builtin, 'L');
+    else if (l2Key === 'l2-pin13') selectPart(anchorL2Pin13, 'digital');
+    else if (l2Key === 'l2-gnd') selectPart(anchorL2GND, 'power');
+  });
 });
 
 // Wire up compact tag badges & callout cards for component selection
