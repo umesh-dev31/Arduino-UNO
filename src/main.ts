@@ -1125,6 +1125,14 @@ let hoveredCardKey: string | null = null;
 
 const tmpVec = new THREE.Vector3();
 
+function renderAnchorDotSvg(x: number, y: number): string {
+  return `<g transform="translate(${x}, ${y})">
+    <circle r="10" fill="transparent" />
+    <circle r="5.6" fill="rgba(26, 163, 161, 0.2)" />
+    <circle r="4.0" fill="#e9fbfa" stroke="#00a8ad" stroke-width="2.2" />
+  </g>`;
+}
+
 function projectPoint(obj: THREE.Object3D): { x: number; y: number } {
   obj.getWorldPosition(tmpVec);
   tmpVec.project(camera);
@@ -1306,11 +1314,7 @@ function updateCallouts() {
                 <circle r="4.0" fill="#e9fbfa" stroke="#00a8ad" stroke-width="2.4" />
               </g>
             ` : ''}
-            <g transform="translate(${pt.x}, ${pt.y})">
-              <circle r="12" fill="transparent" />
-              <circle r="7.6" fill="rgba(26, 163, 161, 0.22)" />
-              <circle r="6.4" fill="#e9fbfa" stroke="#00a8ad" stroke-width="3.2" />
-            </g>
+            ${renderAnchorDotSvg(pt.x, pt.y)}
           </g>
         `;
       } else {
@@ -1318,11 +1322,7 @@ function updateCallouts() {
         // When rotated/zoomed: render clean anchor dot on the board
         svgContent += `
           <g class="leader ${isHot ? 'is-hot' : ''}">
-            <g transform="translate(${pt.x}, ${pt.y})">
-              <circle r="12" fill="transparent" />
-              <circle r="7.6" fill="rgba(26, 163, 161, 0.22)" />
-              <circle r="6.4" fill="#e9fbfa" stroke="#00a8ad" stroke-width="3.2" />
-            </g>
+            ${renderAnchorDotSvg(pt.x, pt.y)}
           </g>
         `;
       }
@@ -1395,11 +1395,7 @@ function updateCallouts() {
             <g class="leader">
               <path class="leader-card-path" d="${pathD}" fill="none" stroke="#1d2236" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="butt" />
               ${card.ring ? `<circle class="leader-card-path" cx="${u[0]}" cy="${u[1]}" r="4.6" fill="#fdf8ef" stroke="#00a8ad" stroke-width="2.4" />` : ''}
-              <g transform="translate(${pt.x}, ${pt.y})">
-                <circle r="12" fill="transparent" />
-                <circle r="7.6" fill="rgba(26, 163, 161, 0.22)" />
-                <circle r="6.4" fill="#e9fbfa" stroke="#00a8ad" stroke-width="3.2" />
-              </g>
+              ${renderAnchorDotSvg(pt.x, pt.y)}
             </g>
           `;
         }
@@ -1407,11 +1403,7 @@ function updateCallouts() {
         cardEl.style.display = 'none';
         svgContent += `
           <g class="leader">
-            <g transform="translate(${pt.x}, ${pt.y})">
-              <circle r="12" fill="transparent" />
-              <circle r="7.6" fill="rgba(26, 163, 161, 0.22)" />
-              <circle r="6.4" fill="#e9fbfa" stroke="#00a8ad" stroke-width="3.2" />
-            </g>
+            ${renderAnchorDotSvg(pt.x, pt.y)}
           </g>
         `;
       }
