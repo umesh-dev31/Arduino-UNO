@@ -9,6 +9,7 @@ import {
   buildLED,
   buildResistor,
   setLEDState,
+  setLEDColor,
   attachWireCurrentFlow,
   OutlinePass
 } from './assets';
@@ -270,20 +271,21 @@ led5mm.traverse((c: any) => {
 });
 breadboardGroup.add(led5mm);
 
-// Soft radial red glow on breadboard surface under 5mm LED
+// Soft radial glow on breadboard surface under 5mm LED (white gradient tinted by ledGlowMat.color)
 const ledGlowCanvas = document.createElement('canvas');
 ledGlowCanvas.width = 128;
 ledGlowCanvas.height = 128;
 const gCtx = ledGlowCanvas.getContext('2d')!;
 const grad = gCtx.createRadialGradient(64, 64, 2, 64, 64, 62);
-grad.addColorStop(0, 'rgba(232, 57, 46, 0.7)');
-grad.addColorStop(0.35, 'rgba(232, 57, 46, 0.35)');
-grad.addColorStop(0.7, 'rgba(232, 57, 46, 0.08)');
-grad.addColorStop(1, 'rgba(232, 57, 46, 0)');
+grad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+grad.addColorStop(0.35, 'rgba(255, 255, 255, 0.36)');
+grad.addColorStop(0.7, 'rgba(255, 255, 255, 0.08)');
+grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
 gCtx.fillStyle = grad;
 gCtx.fillRect(0, 0, 128, 128);
 const ledGlowTex = new THREE.CanvasTexture(ledGlowCanvas);
 const ledGlowMat = new THREE.MeshBasicMaterial({
+  color: new THREE.Color('#e8392e'),
   map: ledGlowTex,
   transparent: true,
   opacity: 0,
@@ -510,8 +512,388 @@ let selectedKey: string | null = null;
 const inspectorCard = document.getElementById('inspector-card') as HTMLElement;
 const inspTitle = document.getElementById('insp-title') as HTMLElement;
 const inspDesc = document.getElementById('insp-desc') as HTMLElement;
+const inspRows = document.getElementById('insp-rows') as HTMLElement;
 const inspClose = document.getElementById('insp-close') as HTMLElement;
 const inspFocus = document.getElementById('insp-focus') as HTMLElement;
+const inspRun = document.getElementById('insp-run') as HTMLButtonElement | null;
+const inspRunLabel = document.getElementById('insp-run-label') as HTMLElement | null;
+
+// Interactive 5mm LED state (Color + ON/OFF durations synced to code editor)
+const ledColorPresets = [
+  { id: 'red', name: 'Red', hex: '#e8392e', dimHex: '#b8322a' },
+  { id: 'yellow', name: 'Yellow', hex: '#f4c542', dimHex: '#b89124' },
+  { id: 'green', name: 'Green', hex: '#22c55e', dimHex: '#198f45' },
+  { id: 'blue', name: 'Blue', hex: '#3b82f6', dimHex: '#255bb5' },
+  { id: 'white', name: 'White', hex: '#f8fafc', dimHex: '#b8c0cc' }
+];
+let activeLedColor = ledColorPresets[0];
+let onDurationMs = 1000;
+let offDurationMs = 1000;
+
+const resistorPresets = [
+  { ohms: 220, label: '220 Ω', title: '220 Ω RESISTOR', bandsLabel: '220 Ω (red-red-brown)', currentLabel: '≈ (5 − 2) ÷ 220 ≈ 14 mA', note: 'About 14 mA: bright and safe.', ledIntensity: 2.4, glowOpacity: 0.68 },
+  { ohms: 1000, label: '1 kΩ', title: '1 KΩ RESISTOR', bandsLabel: '1 kΩ (brown-black-red)', currentLabel: '≈ (5 − 2) ÷ 1000 ≈ 3 mA', note: 'About 3 mA: noticeably dimmer.', ledIntensity: 0.85, glowOpacity: 0.28 },
+  { ohms: 10000, label: '10 kΩ', title: '10 KΩ RESISTOR', bandsLabel: '10 kΩ (brown-black-orange)', currentLabel: '≈ (5 − 2) ÷ 10000 ≈ 0.3 mA', note: 'About 0.3 mA: barely glowing.', ledIntensity: 0.22, glowOpacity: 0.06 }
+];
+let activeResistor = resistorPresets[0];
+
+// Lesson 1 vs Lesson 2 Sidebar Content Synchronization (matching reference site)
+const overviewInfoCard = document.getElementById('overview-info-card');
+const pinoutInfoCard = document.getElementById('pinout-info-card');
+const exampleInfoCard = document.getElementById('example-info-card');
+const specsInfoCard = document.getElementById('specs-info-card');
+const basicsRatioEl = document.getElementById('basics-ratio');
+const basicsFillEl = document.getElementById('basics-fill');
+const editorPreCode = document.querySelector('.editor-pre code');
+
+const l1OverviewHtml = overviewInfoCard?.innerHTML || '';
+const l1PinoutHtml = pinoutInfoCard?.innerHTML || '';
+const l1ExampleHtml = exampleInfoCard?.innerHTML || '';
+const l1SpecsHtml = specsInfoCard?.innerHTML || '';
+const l1EditorHtml = editorPreCode?.innerHTML || '';
+
+function syncSpecsForLesson2() {
+  if (!specsInfoCard || !breadboardGroup.visible) return;
+  specsInfoCard.innerHTML = `
+    <h2 class="card-main-title">SPECIFICATIONS</h2>
+    <div class="spec-cards-grid">
+      <div class="spec-box">
+        <span class="spec-box-label">LED</span>
+        <span class="spec-box-val">5 mm, 1.8–3.2 V forward</span>
+      </div>
+      <div class="spec-box">
+        <span class="spec-box-label">MAX CURRENT</span>
+        <span class="spec-box-val">20 mA</span>
+      </div>
+      <div class="spec-box">
+        <span class="spec-box-label">RESISTOR</span>
+        <span class="spec-box-val">${activeResistor.bandsLabel}</span>
+      </div>
+      <div class="spec-box">
+        <span class="spec-box-label">LED CURRENT</span>
+        <span class="spec-box-val">${activeResistor.currentLabel}</span>
+      </div>
+      <div class="spec-box">
+        <span class="spec-box-label">PIN 13 LIMIT</span>
+        <span class="spec-box-val">40 mA absolute max</span>
+      </div>
+    </div>
+  `;
+}
+
+function syncSidebarForLesson(lesson: 1 | 2) {
+  if (basicsRatioEl) basicsRatioEl.textContent = lesson === 1 ? '1/16' : '2/16';
+  if (basicsFillEl) basicsFillEl.style.width = lesson === 1 ? '6.25%' : '12.5%';
+
+  if (lesson === 1) {
+    if (overviewInfoCard) overviewInfoCard.innerHTML = l1OverviewHtml;
+    if (pinoutInfoCard) pinoutInfoCard.innerHTML = l1PinoutHtml;
+    if (exampleInfoCard) exampleInfoCard.innerHTML = l1ExampleHtml;
+    if (specsInfoCard) specsInfoCard.innerHTML = l1SpecsHtml;
+    if (editorPreCode) editorPreCode.innerHTML = l1EditorHtml;
+  } else {
+    if (overviewInfoCard) {
+      overviewInfoCard.innerHTML = `
+        <div class="card-top-row">
+          <h2 class="card-main-title">BLINK AN LED</h2>
+        </div>
+        <p class="card-desc">
+          Your first circuit: an LED and a resistor on a breadboard, driven by pin 13. Switching the pin on and off with a pause in between makes it blink.
+        </p>
+        <div class="features-list">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                <rect x="7" y="3" width="10" height="11" rx="2"></rect>
+                <line x1="12" y1="14" x2="12" y2="21"></line>
+                <circle cx="12" cy="8" r="1.5" fill="currentColor"></circle>
+              </svg>
+            </div>
+            <span>Digital output with <code>digitalWrite()</code></span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                <line x1="2" y1="12" x2="6" y2="12"></line>
+                <polyline points="6,12 8,7 11,17 14,7 17,17 19,12"></polyline>
+                <line x1="19" y1="12" x2="22" y2="12"></line>
+              </svg>
+            </div>
+            <span>Click the resistor to try other values</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 14"></polyline>
+              </svg>
+            </div>
+            <span>Click the LED to change its colour and timing</span>
+          </div>
+        </div>
+      `;
+    }
+    if (pinoutInfoCard) {
+      pinoutInfoCard.innerHTML = `
+        <h2 class="card-main-title">PINOUT</h2>
+        <p class="card-desc">How this circuit is wired.</p>
+        <table class="pinout-wire-table">
+          <thead>
+            <tr><th>PIN</th><th>CONNECTS TO</th><th>WHAT IT DOES</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pin-cell"><span class="pin-dot orange"></span>D13</span></td>
+              <td class="pin-connects">Resistor → LED (+)</td>
+              <td>The sketch switches this pin HIGH and LOW.</td>
+            </tr>
+            <tr>
+              <td><span class="pin-cell"><span class="pin-dot navy"></span>GND</span></td>
+              <td class="pin-connects">LED (–)</td>
+              <td>The short leg returns current to the board.</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+    if (exampleInfoCard) {
+      exampleInfoCard.innerHTML = `
+        <h2 class="card-main-title">HOW THE CODE WORKS</h2>
+        <div class="example-steps">
+          <div class="example-step"><span class="step-num">1</span><span><code>const int LED_PIN = 13;</code> gives the pin a readable name.</span></div>
+          <div class="example-step"><span class="step-num">2</span><span>In <code>setup()</code>, <code>pinMode(LED_PIN, OUTPUT)</code> lets the pin drive current.</span></div>
+          <div class="example-step"><span class="step-num">3</span><span><code>loop()</code> writes HIGH, waits, writes LOW, waits again. The two delays set the rhythm.</span></div>
+          <div class="example-step"><span class="step-num">4</span><span>A bigger resistor lets less current through: try 10 kΩ and watch the LED dim.</span></div>
+        </div>
+      `;
+    }
+    syncSpecsForLesson2();
+    if (editorPreCode) {
+      editorPreCode.innerHTML = `<span class="ln">1</span>  <span class="kw">const int</span> <span class="cn">LED_PIN</span> = <span class="num">13</span>;
+<span class="ln">2</span>  
+<span class="ln">3</span>  <span class="kw">void</span> <span class="fn">setup</span>() {
+<span class="ln">4</span>    <span class="fn">pinMode</span>(<span class="cn">LED_PIN</span>, <span class="cn">OUTPUT</span>);
+<span class="ln">5</span>  }
+<span class="ln">6</span>  
+<span class="ln">7</span>  <span class="kw">void</span> <span class="fn">loop</span>() {
+<span class="code-line" id="line-high"><span class="ln">8</span>    <span class="fn">digitalWrite</span>(<span class="cn">LED_PIN</span>, <span class="cn">HIGH</span>);</span>
+<span class="ln">9</span>    <span class="fn">delay</span>(<span class="num code-delay-val${onDurationMs !== 1000 ? ' is-edited' : ''}" id="code-on-ms">${onDurationMs}</span>);
+<span class="code-line" id="line-low"><span class="ln">10</span>   <span class="fn">digitalWrite</span>(<span class="cn">LED_PIN</span>, <span class="cn">LOW</span>);</span>
+<span class="ln">11</span>   <span class="fn">delay</span>(<span class="num code-delay-val${offDurationMs !== 1000 ? ' is-edited' : ''}" id="code-off-ms">${offDurationMs}</span>);
+<span class="ln">12</span> }`;
+    }
+  }
+  lineHigh = document.getElementById('line-high');
+  lineLow = document.getElementById('line-low');
+}
+
+interface ResistorSwapAnimState {
+  startTime: number;
+  targetOhms: number;
+  swapped: boolean;
+}
+let resistorSwapAnim: ResistorSwapAnimState | null = null;
+
+function swapResistorMesh(ohms: number) {
+  const preset = resistorPresets.find(r => r.ohms === ohms);
+  if (!preset) return;
+  const fresh = buildResistor(preset.ohms);
+  resistor.clear();
+  fresh.children.slice().forEach(child => {
+    child.traverse((c: any) => {
+      if (c.isMesh) {
+        c.castShadow = true;
+        c.receiveShadow = true;
+      }
+    });
+    resistor.add(child);
+  });
+}
+
+function applyResistorValue(ohms: number) {
+  if (ohms === activeResistor.ohms && !resistorSwapAnim) return;
+  const preset = resistorPresets.find(r => r.ohms === ohms);
+  if (!preset) return;
+  activeResistor = preset;
+
+  if (resistor.userData?.part) {
+    resistor.userData.part.name = preset.title;
+    resistor.userData.part.desc = 'Limits the current flowing through the circuit.';
+  }
+  if (selectedKey === 'resistor' && inspTitle) {
+    inspTitle.textContent = preset.title;
+  }
+
+  const schemResEl = document.getElementById('schematic-resistor-val');
+  if (schemResEl) schemResEl.textContent = preset.label;
+  syncSpecsForLesson2();
+
+  // Trigger pop-out -> swap -> insert-in animation
+  resistorSwapAnim = {
+    startTime: performance.now(),
+    targetOhms: preset.ohms,
+    swapped: false
+  };
+
+  // Immediately update LED brightness if currently lit
+  setLedState(ledState);
+}
+
+function syncInspRunButton() {
+  if (!inspRun || !inspRunLabel) return;
+  inspRun.classList.toggle('is-running', isRunning);
+  inspRunLabel.textContent = isRunning ? 'Stop' : 'Run to see it';
+  const svg = inspRun.querySelector('svg');
+  if (svg) {
+    svg.innerHTML = isRunning
+      ? '<rect x="5" y="5" width="14" height="14" rx="2"></rect>'
+      : '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+  }
+}
+
+inspRun?.addEventListener('click', () => {
+  btnRunSketch.click();
+  syncInspRunButton();
+});
+
+function renderInspectorRowsForKey(key: string | null) {
+  if (!inspRows) return;
+  inspRows.innerHTML = '';
+
+  if (key === 'resistor') {
+    if (inspDesc) inspDesc.textContent = 'Limits the current flowing through the circuit.';
+    if (inspRun) {
+      inspRun.style.display = 'inline-flex';
+      syncInspRunButton();
+    }
+
+    const resBlock = document.createElement('div');
+    resBlock.className = 'insp-control-block';
+    resBlock.innerHTML = `
+      <div class="insp-control-head">
+        <span class="insp-control-label">RESISTANCE</span>
+      </div>
+      <div class="insp-res-pills">
+        ${resistorPresets.map(r => `
+          <button type="button" class="insp-res-pill ${r.ohms === activeResistor.ohms ? 'is-active' : ''}" data-ohms="${r.ohms}">${r.label}</button>
+        `).join('')}
+      </div>
+      <div class="insp-res-note" id="insp-res-note">${activeResistor.note}</div>
+    `;
+    inspRows.appendChild(resBlock);
+
+    resBlock.querySelectorAll('.insp-res-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ohms = parseInt((btn as HTMLElement).dataset.ohms || '220', 10);
+        applyResistorValue(ohms);
+        resBlock.querySelectorAll('.insp-res-pill').forEach(p => {
+          p.classList.toggle('is-active', parseInt((p as HTMLElement).dataset.ohms || '0', 10) === ohms);
+        });
+        const noteEl = document.getElementById('insp-res-note');
+        if (noteEl) noteEl.textContent = activeResistor.note;
+      });
+    });
+    return;
+  }
+
+  if (key !== 'led5mm') {
+    if (inspRun) inspRun.style.display = 'none';
+    return;
+  }
+
+  if (inspRun) {
+    inspRun.style.display = 'inline-flex';
+    syncInspRunButton();
+  }
+
+  // 1. COLOUR Swatches
+  const colorBlock = document.createElement('div');
+  colorBlock.className = 'insp-control-block';
+  colorBlock.innerHTML = `
+    <div class="insp-control-head">
+      <span class="insp-control-label">COLOUR</span>
+      <span class="insp-control-val" id="insp-led-color-name">${activeLedColor.name}</span>
+    </div>
+    <div class="insp-swatches">
+      ${ledColorPresets.map(c => `
+        <button type="button" class="insp-swatch ${c.id === activeLedColor.id ? 'is-active' : ''}" data-color-id="${c.id}" title="${c.name}" style="background:${c.hex};"></button>
+      `).join('')}
+    </div>
+  `;
+  inspRows.appendChild(colorBlock);
+
+  // 2. ON FOR Slider
+  const onBlock = document.createElement('div');
+  onBlock.className = 'insp-control-block';
+  onBlock.innerHTML = `
+    <div class="insp-control-head">
+      <span class="insp-control-label">ON FOR</span>
+      <span class="insp-control-val" id="insp-on-ms">${onDurationMs} ms</span>
+    </div>
+    <input type="range" class="insp-slider" id="slider-on-ms" min="100" max="2000" step="100" value="${onDurationMs}" />
+  `;
+  inspRows.appendChild(onBlock);
+
+  // 3. OFF FOR Slider
+  const offBlock = document.createElement('div');
+  offBlock.className = 'insp-control-block';
+  offBlock.innerHTML = `
+    <div class="insp-control-head">
+      <span class="insp-control-label">OFF FOR</span>
+      <span class="insp-control-val" id="insp-off-ms">${offDurationMs} ms</span>
+    </div>
+    <input type="range" class="insp-slider" id="slider-off-ms" min="100" max="2000" step="100" value="${offDurationMs}" />
+  `;
+  inspRows.appendChild(offBlock);
+
+  // Wire up color swatch clicks
+  colorBlock.querySelectorAll('.insp-swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cid = (btn as HTMLElement).dataset.colorId;
+      const preset = ledColorPresets.find(p => p.id === cid);
+      if (!preset) return;
+      activeLedColor = preset;
+      setLEDColor(led5mm, preset.hex);
+      ledGlowMat.color.set(preset.hex);
+      if (schematicLedDiode) {
+        schematicLedDiode.setAttribute('fill', ledState ? preset.hex : preset.dimHex);
+      }
+      const nameEl = document.getElementById('insp-led-color-name');
+      if (nameEl) nameEl.textContent = preset.name;
+      colorBlock.querySelectorAll('.insp-swatch').forEach(s => {
+        s.classList.toggle('is-active', (s as HTMLElement).dataset.colorId === preset.id);
+      });
+    });
+  });
+
+  // Wire up ON FOR slider
+  const sliderOn = document.getElementById('slider-on-ms') as HTMLInputElement | null;
+  sliderOn?.addEventListener('input', () => {
+    onDurationMs = parseInt(sliderOn.value, 10);
+    const valEl = document.getElementById('insp-on-ms');
+    if (valEl) valEl.textContent = `${onDurationMs} ms`;
+    const codeOnEl = document.getElementById('code-on-ms');
+    if (codeOnEl) {
+      codeOnEl.textContent = String(onDurationMs);
+      codeOnEl.classList.add('is-edited');
+    }
+    if (isRunning && ledState) startSketchLoop();
+  });
+
+  // Wire up OFF FOR slider
+  const sliderOff = document.getElementById('slider-off-ms') as HTMLInputElement | null;
+  sliderOff?.addEventListener('input', () => {
+    offDurationMs = parseInt(sliderOff.value, 10);
+    const valEl = document.getElementById('insp-off-ms');
+    if (valEl) valEl.textContent = `${offDurationMs} ms`;
+    const codeOffEl = document.getElementById('code-off-ms');
+    if (codeOffEl) {
+      codeOffEl.textContent = String(offDurationMs);
+      codeOffEl.classList.add('is-edited');
+    }
+    if (isRunning && !ledState) startSketchLoop();
+  });
+}
 
 function selectPart(part: THREE.Object3D | null, customKey?: string) {
   if (!part) {
@@ -539,6 +921,7 @@ function selectPart(part: THREE.Object3D | null, customKey?: string) {
 
   if (inspTitle) inspTitle.textContent = info.name;
   if (inspDesc) inspDesc.textContent = info.desc;
+  renderInspectorRowsForKey(selectedKey);
 
   // Position ring
   const box = new THREE.Box3().setFromObject(part);
@@ -554,6 +937,8 @@ function selectPart(part: THREE.Object3D | null, customKey?: string) {
     void inspectorCard.offsetWidth; // trigger reflow for smooth animation
     inspectorCard.classList.add('is-on');
   }
+  hoverPartCard?.classList.add('hidden');
+  updateCallouts();
 }
 
 inspClose?.addEventListener('click', () => selectPart(null));
@@ -947,33 +1332,19 @@ function updateCallouts() {
       }
     }
 
-    // Dynamic Inspector Leader Line to Selected Part
+    // Dynamic Inspector Leader Line to Selected Part (Left-side docked card)
     if (selectedPart && inspectorCard && inspectorCard.classList.contains('is-on')) {
       const pt = projectPoint(selectedPart);
-      const isPartOnRight = pt.x > w / 2;
-      if (isPartOnRight) {
-        // Place on top-left if part is on right
-        inspectorCard.style.left = '16px';
-        inspectorCard.style.right = 'auto';
-        inspectorCard.style.top = '16px';
-      } else {
-        // Place on top-right if part is on left (matches user prompt)
-        inspectorCard.style.left = 'auto';
-        inspectorCard.style.right = '16px';
-        inspectorCard.style.top = '16px';
-      }
+      inspectorCard.style.left = '16px';
+      inspectorCard.style.right = 'auto';
+      inspectorCard.style.top = '16px';
 
       const cardRect = inspectorCard.getBoundingClientRect();
       const containerRect = container.getBoundingClientRect();
-      const cardX = isPartOnRight
-        ? (cardRect.right - containerRect.left)
-        : (cardRect.left - containerRect.left);
+      const cardX = cardRect.right - containerRect.left;
       const cardY = cardRect.top - containerRect.top + cardRect.height / 2;
 
-      // Authentic orthogonal step-down leader line matching Dilum's inspector styling
-      const exitX = isPartOnRight
-        ? (cardRect.left - containerRect.left + 50)
-        : (cardRect.right - containerRect.left - 50);
+      const exitX = cardRect.left - containerRect.left + 50;
       const exitY = cardRect.bottom - containerRect.top;
       const pathD = pt.y > exitY + 8
         ? `M ${exitX} ${exitY} L ${exitX} ${Math.min(pt.y - 4, exitY + 22)} L ${pt.x} ${pt.y}`
@@ -1000,8 +1371,9 @@ function updateCallouts() {
     const cy = h / 2;
     const scale = getLayoutScale();
     const isAtHome = isHome();
+    const isInspectorOpen = !!(selectedPart && inspectorCard && inspectorCard.classList.contains('is-on'));
     const isSchematicOpen = !!(schematicCard && schematicCard.classList.contains('is-on'));
-    const showL2Cards = isAtHome && !isSchematicOpen;
+    const showL2Cards = isAtHome && !isSchematicOpen && !isInspectorOpen;
     const calloutsLayer = document.getElementById('callouts-layer');
     const tagsLayer = document.getElementById('tags-layer');
     if (tagsLayer) tagsLayer.style.display = 'none';
@@ -1213,23 +1585,58 @@ function checkInteractiveHover(e: PointerEvent): boolean {
 
   // 3. Check Other Interactive Workbench Objects (when breadboard is visible)
   if (breadboardGroup.visible && !lesson2Anim) {
+    // Generous screen-space proximity hit check for small breadboard parts (LED & Resistor)
+    // so clicking slightly near them never accidentally selects the underlying breadboard
+    const smallParts = [
+      { obj: led5mm, radius: 22 },
+      { obj: resistor, radius: 20 }
+    ];
+    let closestSmall: THREE.Object3D | null = null;
+    let closestDist = Infinity;
+    for (const sp of smallParts) {
+      const pt = projectPoint(sp.obj);
+      const d = Math.hypot(lastPointerStagePos.x - pt.x, lastPointerStagePos.y - pt.y);
+      if (d <= sp.radius && d < closestDist) {
+        closestDist = d;
+        closestSmall = sp.obj;
+      }
+    }
+
     const interactiveTargets = [led5mm, resistor, wireD13, wireGnd, breadboard];
+    let matchedObj: THREE.Object3D | null = null;
 
     for (const obj of interactiveTargets) {
-      if (raycaster.intersectObject(obj, true).length > 0) {
-        currentlyHoveredPart = obj;
-        obj.userData.targetLift = obj.userData.liftAmount ?? 4.5;
-        if (!isDragging) container.style.cursor = 'pointer';
-        const info = obj.userData.part || { name: 'COMPONENT', desc: '' };
-        if (hoverPartTitle) hoverPartTitle.textContent = info.name;
-        if (hoverPartDesc) hoverPartDesc.textContent = info.desc;
-        if (hoverPartCard) {
-          hoverPartCard.classList.remove('hidden');
-          positionHoverCard(obj);
-        }
-        partTooltip.classList.add('hidden');
-        return false;
+      if (obj === breadboard && closestSmall) {
+        matchedObj = closestSmall;
+        break;
       }
+      if (raycaster.intersectObject(obj, true).length > 0) {
+        matchedObj = obj;
+        break;
+      }
+    }
+
+    if (!matchedObj && closestSmall) {
+      matchedObj = closestSmall;
+    }
+
+    if (matchedObj) {
+      currentlyHoveredPart = matchedObj;
+      matchedObj.userData.targetLift = matchedObj.userData.liftAmount ?? 4.5;
+      if (!isDragging) container.style.cursor = 'pointer';
+      const info = matchedObj.userData.part || { name: 'COMPONENT', desc: '' };
+      if (hoverPartTitle) hoverPartTitle.textContent = info.name;
+      if (hoverPartDesc) hoverPartDesc.textContent = info.desc;
+      if (hoverPartCard) {
+        if (matchedObj === selectedPart) {
+          hoverPartCard.classList.add('hidden');
+        } else {
+          hoverPartCard.classList.remove('hidden');
+          positionHoverCard(matchedObj);
+        }
+      }
+      partTooltip.classList.add('hidden');
+      return false;
     }
   }
 
@@ -1331,6 +1738,10 @@ let pointerDownPos = { x: 0, y: 0 };
 let pointerDownTime = 0;
 
 container.addEventListener('pointerdown', (e) => {
+  const targetEl = e.target as HTMLElement | null;
+  if (targetEl && targetEl.closest('#inspector-card, #schematic-card, .camera-toolbar, .callout-card, .tag, .minimap-card')) {
+    return;
+  }
   pointerDownPos = { x: e.clientX, y: e.clientY };
   pointerDownTime = performance.now();
 
@@ -1591,8 +2002,8 @@ tabs.forEach(tab => {
 
 // 11. Interactive Sketch Run & Synchronized LED Illumination
 const btnRunSketch = document.getElementById('btn-run-sketch') as HTMLButtonElement;
-const lineHigh = document.getElementById('line-high');
-const lineLow = document.getElementById('line-low');
+let lineHigh = document.getElementById('line-high');
+let lineLow = document.getElementById('line-low');
 let isRunning = false;
 let blinkInterval: number | null = null;
 let ledState = false;
@@ -1604,9 +2015,9 @@ function setLedState(state: boolean) {
     leds.L.emissive.setHex(state ? 0xff8800 : 0x000000);
     leds.L.emissiveIntensity = state ? 2.5 : 0.0;
   }
-  // 2. External 5mm Red Breadboard LED & Surface Glow
-  setLEDState(led5mm, state);
-  ledSurfaceGlow.material.opacity = state ? 0.65 : 0.0;
+  // 2. External 5mm Breadboard LED & Surface Glow (brightness scaled by active resistor)
+  setLEDState(led5mm, state, activeResistor.ledIntensity);
+  ledSurfaceGlow.material.opacity = state ? activeResistor.glowOpacity : 0.0;
 
   // 3. Electrical Current Flow in Wires (respecting Current Flow toggle)
   wireD13Flow.setFlowing(showCurrentFlow && state);
@@ -1614,7 +2025,7 @@ function setLedState(state: boolean) {
 
   // Sync Schematic LED Diode, Pin State Label, and Animated Wire Current (Lesson 1 & 2)
   if (schematicLedDiode) {
-    schematicLedDiode.setAttribute('fill', state ? '#ff3b30' : '#b8322a');
+    schematicLedDiode.setAttribute('fill', state ? activeLedColor.hex : activeLedColor.dimHex);
   }
   if (schematicLedRays) {
     schematicLedRays.setAttribute('opacity', state ? '1' : '0.28');
@@ -1660,10 +2071,13 @@ function setLedState(state: boolean) {
 (window as any).__setLedState = setLedState;
 
 function startSketchLoop() {
-  if (blinkInterval) clearInterval(blinkInterval);
-  blinkInterval = window.setInterval(() => {
+  if (blinkInterval) clearTimeout(blinkInterval);
+  const waitMs = ledState ? onDurationMs : offDurationMs;
+  blinkInterval = window.setTimeout(() => {
+    if (!isRunning) return;
     setLedState(!ledState);
-  }, 750);
+    startSketchLoop();
+  }, waitMs);
 }
 
 function stopSketch() {
@@ -1671,12 +2085,13 @@ function stopSketch() {
   btnRunSketch.classList.remove('running');
   btnRunSketch.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
   btnRunSketch.title = 'Run Sketch';
-  if (blinkInterval) clearInterval(blinkInterval);
+  if (blinkInterval) clearTimeout(blinkInterval);
   blinkInterval = null;
   if (serialMonitor) serialMonitor.style.display = 'none';
   setLedState(false);
   lineHigh?.classList.remove('line-highlight');
   lineLow?.classList.remove('line-highlight');
+  syncInspRunButton();
 }
 
 btnRunSketch.addEventListener('click', () => {
@@ -1690,6 +2105,7 @@ btnRunSketch.addEventListener('click', () => {
     if (serialLog) serialLog.innerHTML = '';
     setLedState(true);
     startSketchLoop();
+    syncInspRunButton();
   } else {
     stopSketch();
   }
@@ -1730,7 +2146,9 @@ function resetLesson2RestState() {
   breadboard.position.set(88, -4.0, -50);
   breadboard.scale.setScalar(1.0);
   breadboard.visible = true;
+  resistorSwapAnim = null;
   resistor.position.copy(bbCol12b);
+  resistor.scale.setScalar(1.0);
   resistor.visible = true;
   led5mm.position.copy(bbCol14_5c);
   led5mm.visible = true;
@@ -1751,6 +2169,9 @@ function resetLesson2RestState() {
 
 lessonBtn1?.addEventListener('click', () => {
   if (isRunning) stopSketch();
+  selectPart(null);
+  currentlyHoveredPart = null;
+  hoverPartCard?.classList.add('hidden');
   lessonBtn1.classList.add('active');
   lessonBtn2?.classList.remove('active');
   lesson2Anim = null;
@@ -1773,10 +2194,14 @@ lessonBtn1?.addEventListener('click', () => {
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'none';
   syncSchematicContent();
+  syncSidebarForLesson(1);
 });
 
 lessonBtn2?.addEventListener('click', () => {
   if (isRunning) stopSketch();
+  selectPart(null);
+  currentlyHoveredPart = null;
+  hoverPartCard?.classList.add('hidden');
   lessonBtn2.classList.add('active');
   lessonBtn1?.classList.remove('active');
   activePreset = 'workbench';
@@ -1818,6 +2243,7 @@ lessonBtn2?.addEventListener('click', () => {
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'block';
   syncSchematicContent();
+  syncSidebarForLesson(2);
 });
 
 // 13. Animation Render Loop
@@ -1906,9 +2332,43 @@ function animate() {
     }
   }
 
+  // Resistor pop-out -> swap -> insert-in animation
+  if (resistorSwapAnim) {
+    const elapsed = performance.now() - resistorSwapAnim.startTime;
+    const baseLift = (resistor === selectedPart) ? (resistor.userData.liftAmount ?? 4.5) : (resistor.userData.targetLift || 0);
+    const restY = resistor.userData.restY ?? bbCol12b.y;
+
+    if (elapsed < 180) {
+      // Phase 1: Old resistor pops upward out of breadboard
+      const t = elapsed / 180;
+      const easeOut = 1 - Math.pow(1 - t, 2);
+      resistor.position.y = restY + baseLift + THREE.MathUtils.lerp(0, 18, easeOut);
+      resistor.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.72, easeOut));
+    } else if (elapsed < 420) {
+      // Phase 2: Swap to new value and insert smoothly into breadboard
+      if (!resistorSwapAnim.swapped) {
+        resistorSwapAnim.swapped = true;
+        swapResistorMesh(resistorSwapAnim.targetOhms);
+      }
+      const t = (elapsed - 180) / 240;
+      const easeOut = 1 - Math.pow(1 - t, 3);
+      resistor.position.y = restY + baseLift + THREE.MathUtils.lerp(18, 0, easeOut);
+      resistor.scale.setScalar(THREE.MathUtils.lerp(0.84, 1.0, easeOut));
+    } else {
+      if (!resistorSwapAnim.swapped) {
+        swapResistorMesh(resistorSwapAnim.targetOhms);
+      }
+      resistor.position.y = restY + baseLift;
+      resistor.scale.setScalar(1.0);
+      resistor.userData.currentLift = baseLift;
+      resistorSwapAnim = null;
+    }
+  }
+
   // Smooth mechanical spring lift for hovered/selected Uno & breadboard components (+4.5 mm)
   liftableParts.forEach(part => {
     if (lesson2Anim && workbenchLiftables.has(part)) return;
+    if (resistorSwapAnim && part === resistor) return;
     const cur = part.userData.currentLift || 0;
     const target = (part === selectedPart) ? (part.userData.liftAmount ?? 4.5) : (part.userData.targetLift || 0);
     const next = cur + (target - cur) * 0.24;
@@ -2044,6 +2504,8 @@ if (testLesson === '2') {
   if (bEl) bEl.style.display = 'flex';
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'block';
+  syncSchematicContent();
+  syncSidebarForLesson(2);
 }
 
 if (urlParams.get('schematic') === '1') {

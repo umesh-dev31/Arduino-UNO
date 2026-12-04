@@ -59,3 +59,20 @@ export function setLEDState(ledGroup: THREE.Group, isOn: boolean, intensity = 2.
     light.glow.visible = isOn;
   }
 }
+
+/**
+ * Helper to dynamically change the 5mm LED lens and glow color
+ */
+export function setLEDColor(ledGroup: THREE.Group, hexColor: string): void {
+  const light = (ledGroup as any).userData?.light;
+  if (!light) return;
+  if (light.lens) {
+    light.lens.color.set(hexColor);
+    light.lens.emissive.set(hexColor);
+    light.lens.needsUpdate = true;
+  }
+  if (light.glow && light.glow.material) {
+    light.glow.material.color.set(hexColor);
+    light.glow.material.needsUpdate = true;
+  }
+}
