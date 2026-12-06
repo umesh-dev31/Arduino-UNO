@@ -12,3 +12,4 @@ export * from './wires';
 export * from './led';
 export * from './resistor';
 export * from './button';
+export * from './potentiometer';
