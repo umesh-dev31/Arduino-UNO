@@ -8,6 +8,7 @@ import {
   buildWire,
   buildLED,
   buildResistor,
+  buildPushButton,
   setLEDState,
   setLEDColor,
   attachWireCurrentFlow,
@@ -383,6 +384,106 @@ const anchorL2Resistor = new THREE.Object3D();
 anchorL2Resistor.position.copy(bbCol12b);
 breadboardGroup.add(anchorL2Resistor);
 
+// Lesson 3 Hardware: 5V Red Wire + 10k Pull-Down Resistor + Tactile Push Button + Blue D2 Input Wire
+const bbCol20a = breadboard.position.clone().add(getBreadboardPin(20, 'a', 30));
+const bbCol21e = breadboard.position.clone().add(getBreadboardPin(21, 'e', 30));
+const bbCol21f = breadboard.position.clone().add(getBreadboardPin(21, 'f', 30));
+const bbCol21Center = bbCol21e.clone().lerp(bbCol21f, 0.5);
+const bbCol22a = breadboard.position.clone().add(getBreadboardPin(22, 'a', 30));
+const bbCol24b = breadboard.position.clone().add(getBreadboardPin(24, 'b', 30));
+
+const [d2x, d2y, d2z] = getUnoPin('D2');
+const unoD2 = unoBoard.position.clone().add(new THREE.Vector3(d2x, d2y, d2z));
+const [v5x, v5y, v5z] = getUnoPin('5V');
+const uno5V = unoBoard.position.clone().add(new THREE.Vector3(v5x, v5y, v5z));
+
+const lesson3Group = new THREE.Group();
+lesson3Group.visible = false;
+breadboardGroup.add(lesson3Group);
+
+const pushButton = buildPushButton();
+pushButton.position.copy(bbCol21Center);
+registerLiftablePart(pushButton, 'pushButton', 'PUSH BUTTON', 'Press and hold it: the two sides connect while it is down.', true, 0);
+lesson3Group.add(pushButton);
+
+const pullDownResistor = buildResistor(10000);
+pullDownResistor.position.copy(bbCol24b);
+const pullDownHitMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(10.5, 4.5, 4.5),
+  new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
+);
+pullDownHitMesh.position.y = 2.0;
+pullDownHitMesh.visible = false;
+pullDownResistor.add(pullDownHitMesh);
+registerLiftablePart(pullDownResistor, 'pullDownResistor', '10 KΩ PULL-DOWN', 'Keeps pin 2 at 0 V (LOW) when the button is released.', true);
+pullDownResistor.traverse((c: any) => {
+  if (c.isMesh) {
+    c.castShadow = true;
+    c.receiveShadow = true;
+  }
+});
+lesson3Group.add(pullDownResistor);
+
+const wire5V = buildWire(uno5V, bbCol22a, '#d64a3a', { arch: 28 });
+registerLiftablePart(wire5V, 'wire5V', 'JUMPER WIRE (5V)', 'Supplies 5 V to one side of the push button.', true);
+wire5V.traverse((c: any) => {
+  if (c.isMesh) {
+    c.castShadow = true;
+    c.receiveShadow = true;
+  }
+});
+lesson3Group.add(wire5V);
+
+const wireD2 = buildWire(unoD2, bbCol20a, '#3d6fc4', { arch: 24 });
+registerLiftablePart(wireD2, 'wireD2', 'JUMPER WIRE (D2)', 'Reads button state on digital pin 2 (HIGH when pressed).', true);
+wireD2.traverse((c: any) => {
+  if (c.isMesh) {
+    c.castShadow = true;
+    c.receiveShadow = true;
+  }
+});
+lesson3Group.add(wireD2);
+
+const wireD2Flow = attachWireCurrentFlow(wireD2, {
+  baseColor: '#3d6fc4',
+  pulseColor: '#93c5fd',
+  speed: -1.8,
+  repeat: 10
+});
+wireD2Flow.setFlowing(false);
+
+let activeLesson: 1 | 2 | 3 = 1;
+let isPushButtonDown = false;
+let buttonLogicMode: 'hold' | 'toggle' = 'hold';
+let toggleLedOn = false;
+
+function setPushButtonPressed(pressed: boolean) {
+  isPushButtonDown = pressed;
+  const cap = pushButton.userData.cap as THREE.Mesh | undefined;
+  if (cap) {
+    cap.position.y = pressed ? pushButton.userData.capPressedY : pushButton.userData.capRestY;
+  }
+  const blade = document.getElementById('schematic-btn-blade');
+  if (blade) {
+    blade.setAttribute('x2', pressed ? '155' : '147');
+    blade.setAttribute('y2', pressed ? '46' : '44');
+  }
+  if (activeLesson === 3 && isRunning) {
+    if (buttonLogicMode === 'toggle') {
+      if (pressed) {
+        toggleLedOn = !toggleLedOn;
+        setLedState(toggleLedOn);
+        wireD2Flow.setFlowing(showCurrentFlow && toggleLedOn);
+        appendSerialLine(toggleLedOn ? 'D2 -> HIGH (toggled ON)' : 'D2 -> HIGH (toggled OFF)');
+      }
+    } else {
+      setLedState(pressed);
+      wireD2Flow.setFlowing(showCurrentFlow && pressed);
+      appendSerialLine(pressed ? 'D2 -> HIGH (pressed)' : 'D2 -> LOW');
+    }
+  }
+}
+
 // Keep breadboard code intact, but hide on first page / Lesson 1 (Meet the Board)
 breadboardGroup.visible = false;
 scene.add(breadboardGroup);
@@ -575,9 +676,9 @@ function syncSpecsForLesson2() {
   `;
 }
 
-function syncSidebarForLesson(lesson: 1 | 2) {
-  if (basicsRatioEl) basicsRatioEl.textContent = lesson === 1 ? '1/16' : '2/16';
-  if (basicsFillEl) basicsFillEl.style.width = lesson === 1 ? '6.25%' : '12.5%';
+function syncSidebarForLesson(lesson: 1 | 2 | 3) {
+  if (basicsRatioEl) basicsRatioEl.textContent = `${lesson}/16`;
+  if (basicsFillEl) basicsFillEl.style.width = `${(lesson / 16) * 100}%`;
 
   if (lesson === 1) {
     if (overviewInfoCard) overviewInfoCard.innerHTML = l1OverviewHtml;
@@ -585,7 +686,7 @@ function syncSidebarForLesson(lesson: 1 | 2) {
     if (exampleInfoCard) exampleInfoCard.innerHTML = l1ExampleHtml;
     if (specsInfoCard) specsInfoCard.innerHTML = l1SpecsHtml;
     if (editorPreCode) editorPreCode.innerHTML = l1EditorHtml;
-  } else {
+  } else if (lesson === 2) {
     if (overviewInfoCard) {
       overviewInfoCard.innerHTML = `
         <div class="card-top-row">
@@ -676,6 +777,79 @@ function syncSidebarForLesson(lesson: 1 | 2) {
 <span class="ln">11</span>   <span class="fn">delay</span>(<span class="num code-delay-val${offDurationMs !== 1000 ? ' is-edited' : ''}" id="code-off-ms">${offDurationMs}</span>);
 <span class="ln">12</span> }`;
     }
+  } else if (lesson === 3) {
+    if (overviewInfoCard) {
+      overviewInfoCard.innerHTML = `
+        <div class="card-top-row"><h2 class="card-main-title">PUSH A BUTTON</h2></div>
+        <p class="card-desc">Inputs let the board sense the world. A push button connects pin 2 to 5 V while you hold it; a pull-down resistor keeps the pin at 0 V when you let go.</p>
+        <div class="features-list">
+          <div class="feature-item">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><rect x="7" y="3" width="10" height="11" rx="2"></rect><line x1="12" y1="14" x2="12" y2="21"></line></svg></div>
+            <span>Click and hold the button in the scene</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg></div>
+            <span>Read a pin with <code>digitalRead()</code></span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon></svg></div>
+            <span>Switch between &ldquo;hold&rdquo; and &ldquo;toggle&rdquo; logic</span>
+          </div>
+        </div>
+      `;
+    }
+    if (pinoutInfoCard) {
+      pinoutInfoCard.innerHTML = `
+        <h2 class="card-main-title">PINOUT</h2>
+        <p class="card-desc">How this circuit is wired.</p>
+        <table class="pinout-wire-table">
+          <thead><tr><th>PIN</th><th>CONNECTS TO</th><th>WHAT IT DOES</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pin-cell"><span class="pin-dot" style="background:#d64a3a"></span>5V</span></td><td class="pin-connects">Button (left)</td><td>One side of the switch.</td></tr>
+            <tr><td><span class="pin-cell"><span class="pin-dot teal"></span>D2</span></td><td class="pin-connects">Button (right) + 10 kΩ</td><td>Reads HIGH while the button is held.</td></tr>
+            <tr><td><span class="pin-cell"><span class="pin-dot navy"></span>GND</span></td><td class="pin-connects">10 kΩ pull-down</td><td>Pulls D2 LOW when the button is up.</td></tr>
+            <tr><td><span class="pin-cell"><span class="pin-dot orange"></span>D13</span></td><td class="pin-connects">220 Ω → LED</td><td>The output you control.</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+    if (exampleInfoCard) {
+      exampleInfoCard.innerHTML = `
+        <h2 class="card-main-title">HOW THE CODE WORKS</h2>
+        <div class="example-steps">
+          <div class="example-step"><span class="step-num">1</span><span><code>pinMode(BUTTON, INPUT)</code> makes pin 2 listen instead of drive.</span></div>
+          <div class="example-step"><span class="step-num">2</span><span><code>digitalRead(BUTTON)</code> returns HIGH while the button is down, LOW otherwise.</span></div>
+          <div class="example-step"><span class="step-num">3</span><span>In <strong>hold</strong> mode the LED simply copies the button.</span></div>
+          <div class="example-step"><span class="step-num">4</span><span>In <strong>toggle</strong> mode the sketch remembers the last reading and flips the LED on each new press.</span></div>
+        </div>
+      `;
+    }
+    if (specsInfoCard) {
+      specsInfoCard.innerHTML = `
+        <h2 class="card-main-title">SPECIFICATIONS</h2>
+        <div class="spec-cards-grid">
+          <div class="spec-box"><span class="spec-box-label">BUTTON</span><span class="spec-box-val">12 mm tactile switch</span></div>
+          <div class="spec-box"><span class="spec-box-label">PULL-DOWN</span><span class="spec-box-val">10 kΩ to GND</span></div>
+          <div class="spec-box"><span class="spec-box-label">LOGIC LEVELS</span><span class="spec-box-val">LOW &lt; 1.5 V, HIGH &gt; 3 V</span></div>
+          <div class="spec-box"><span class="spec-box-label">BOUNCE</span><span class="spec-box-val">Contacts chatter for ~5 ms</span></div>
+          <div class="spec-box"><span class="spec-box-label">TIP</span><span class="spec-box-val"><code>INPUT_PULLUP</code> needs no resistor</span></div>
+        </div>
+      `;
+    }
+    if (editorPreCode) {
+      editorPreCode.innerHTML = `<span class="ln">1</span>  <span class="kw">const int</span> <span class="cn">BUTTON</span> = <span class="num">2</span>;
+<span class="ln">2</span>  <span class="kw">const int</span> <span class="cn">LED</span> = <span class="num">13</span>;
+<span class="ln">3</span>  
+<span class="ln">4</span>  <span class="kw">void</span> <span class="fn">setup</span>() {
+<span class="ln">5</span>    <span class="fn">pinMode</span>(<span class="cn">BUTTON</span>, <span class="cn">INPUT</span>);
+<span class="ln">6</span>    <span class="fn">pinMode</span>(<span class="cn">LED</span>, <span class="cn">OUTPUT</span>);
+<span class="ln">7</span>  }
+<span class="ln">8</span>  
+<span class="ln">9</span>  <span class="kw">void</span> <span class="fn">loop</span>() {
+<span class="code-line" id="line-high"><span class="ln">10</span>   <span class="kw">int</span> pressed = <span class="fn">digitalRead</span>(<span class="cn">BUTTON</span>);</span>
+<span class="code-line" id="line-low"><span class="ln">11</span>   <span class="fn">digitalWrite</span>(<span class="cn">LED</span>, pressed);</span>
+<span class="ln">12</span> }`;
+    }
   }
   lineHigh = document.getElementById('line-high');
   lineLow = document.getElementById('line-low');
@@ -753,6 +927,36 @@ inspRun?.addEventListener('click', () => {
 function renderInspectorRowsForKey(key: string | null) {
   if (!inspRows) return;
   inspRows.innerHTML = '';
+
+  if (key === 'pushButton') {
+    if (inspDesc) inspDesc.textContent = 'Press and hold it: the two sides connect while it is down.';
+    if (inspRun) inspRun.style.display = 'none';
+
+    const logicBlock = document.createElement('div');
+    logicBlock.className = 'insp-control-block';
+    logicBlock.innerHTML = `
+      <div class="insp-control-head"><span class="insp-control-label">LOGIC</span></div>
+      <div class="insp-res-pills">
+        <button type="button" class="insp-res-pill ${buttonLogicMode === 'hold' ? 'is-active' : ''}" data-logic="hold">Hold</button>
+        <button type="button" class="insp-res-pill ${buttonLogicMode === 'toggle' ? 'is-active' : ''}" data-logic="toggle">Toggle</button>
+      </div>
+      <div class="insp-res-note" id="insp-logic-note">${buttonLogicMode === 'hold' ? 'The LED is on only while you hold the button.' : 'Each press flips the LED on or off.'}</div>
+    `;
+    inspRows.appendChild(logicBlock);
+    logicBlock.querySelectorAll('.insp-res-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttonLogicMode = ((btn as HTMLElement).dataset.logic as 'hold' | 'toggle') || 'hold';
+        toggleLedOn = false;
+        if (activeLesson === 3 && isRunning) setLedState(false);
+        logicBlock.querySelectorAll('.insp-res-pill').forEach(p => {
+          p.classList.toggle('is-active', (p as HTMLElement).dataset.logic === buttonLogicMode);
+        });
+        const note = document.getElementById('insp-logic-note');
+        if (note) note.textContent = buttonLogicMode === 'hold' ? 'The LED is on only while you hold the button.' : 'Each press flips the LED on or off.';
+      });
+    });
+    return;
+  }
 
   if (key === 'resistor') {
     if (inspDesc) inspDesc.textContent = 'Limits the current flowing through the circuit.';
@@ -1587,10 +1791,16 @@ function checkInteractiveHover(e: PointerEvent): boolean {
   if (breadboardGroup.visible && !lesson2Anim) {
     // Generous screen-space proximity hit check for small breadboard parts (LED & Resistor)
     // so clicking slightly near them never accidentally selects the underlying breadboard
-    const smallParts = [
-      { obj: led5mm, radius: 22 },
-      { obj: resistor, radius: 20 }
-    ];
+    const smallParts = lesson3Group.visible
+      ? [
+          { obj: led5mm, radius: 22 },
+          { obj: resistor, radius: 20 },
+          { obj: pullDownResistor, radius: 24 }
+        ]
+      : [
+          { obj: led5mm, radius: 22 },
+          { obj: resistor, radius: 20 }
+        ];
     let closestSmall: THREE.Object3D | null = null;
     let closestDist = Infinity;
     for (const sp of smallParts) {
@@ -1602,7 +1812,9 @@ function checkInteractiveHover(e: PointerEvent): boolean {
       }
     }
 
-    const interactiveTargets = [led5mm, resistor, wireD13, wireGnd, breadboard];
+    const interactiveTargets = lesson3Group.visible
+      ? [pushButton, pullDownResistor, wire5V, wireD2, led5mm, resistor, wireD13, wireGnd, breadboard]
+      : [led5mm, resistor, wireD13, wireGnd, breadboard];
     let matchedObj: THREE.Object3D | null = null;
 
     for (const obj of interactiveTargets) {
@@ -1757,6 +1969,13 @@ container.addEventListener('pointerdown', (e) => {
     return;
   }
 
+  if (lesson3Group.visible && raycaster.intersectObject(pushButton, true).length > 0) {
+    setPushButtonPressed(true);
+    sound.playButtonPress();
+    isDragging = false;
+    return;
+  }
+
   if (e.button === 2 || e.altKey) {
     isPanning = true;
   } else {
@@ -1809,11 +2028,15 @@ window.addEventListener('pointerup', (e) => {
       }
     }
   }
+  if (isPushButtonDown) {
+    setPushButtonPressed(false);
+  }
   isDragging = false;
   isPanning = false;
 });
 
 window.addEventListener('pointercancel', () => {
+  if (isPushButtonDown) setPushButtonPressed(false);
   if (isResetPressed && resetCapMesh) {
     resetCapMesh.position.y = 2.75;
   }
@@ -1837,6 +2060,8 @@ const schematicCard = document.getElementById('schematic-card');
 const schematicSub = document.getElementById('schematic-sub');
 const schematicSvgL1 = document.getElementById('schematic-svg-l1');
 const schematicSvgL2 = document.getElementById('schematic-svg-l2');
+const schematicSvgL3 = document.getElementById('schematic-svg-l3');
+const schematicL3LedDiode = document.getElementById('schematic-l3-led-diode');
 const camSchematicBtn = document.getElementById('cam-schematic');
 const schematicCloseBtn = document.getElementById('schematic-close');
 const schematicLedDiode = document.getElementById('schematic-led-diode');
@@ -1868,10 +2093,12 @@ function appendSerialLine(text: string) {
 }
 
 function syncSchematicContent() {
-  const isL2 = breadboardGroup.visible;
-  if (schematicSub) schematicSub.textContent = isL2 ? 'BLINK AN LED' : 'MEET THE BOARD';
-  if (schematicSvgL1) schematicSvgL1.style.display = isL2 ? 'none' : 'block';
-  if (schematicSvgL2) schematicSvgL2.style.display = isL2 ? 'block' : 'none';
+  if (schematicSub) {
+    schematicSub.textContent = activeLesson === 3 ? 'PUSH A BUTTON' : (activeLesson === 2 ? 'BLINK AN LED' : 'MEET THE BOARD');
+  }
+  if (schematicSvgL1) schematicSvgL1.style.display = activeLesson === 1 ? 'block' : 'none';
+  if (schematicSvgL2) schematicSvgL2.style.display = activeLesson === 2 ? 'block' : 'none';
+  if (schematicSvgL3) schematicSvgL3.style.display = activeLesson === 3 ? 'block' : 'none';
 }
 
 function toggleSchematic(force?: boolean) {
@@ -2044,6 +2271,19 @@ function setLedState(state: boolean) {
   if (schematicLedRays) {
     schematicLedRays.setAttribute('opacity', state ? '1' : '0.28');
   }
+  if (schematicL3LedDiode) {
+    schematicL3LedDiode.setAttribute('fill', state ? activeLedColor.hex : activeLedColor.dimHex);
+  }
+  const l3D2 = document.getElementById('schematic-l3-d2-state');
+  const l3D13 = document.getElementById('schematic-l3-d13-state');
+  if (l3D2) {
+    l3D2.textContent = state ? 'HIGH' : 'LOW';
+    l3D2.setAttribute('fill', state ? '#d64527' : '#8c8577');
+  }
+  if (l3D13) {
+    l3D13.textContent = state ? 'HIGH' : 'LOW';
+    l3D13.setAttribute('fill', state ? '#d64527' : '#8c8577');
+  }
   if (schematicPinState) {
     schematicPinState.textContent = state ? 'HIGH' : 'LOW';
     schematicPinState.setAttribute('fill', state ? '#d64527' : '#8c8577');
@@ -2117,8 +2357,13 @@ btnRunSketch.addEventListener('click', () => {
     serialHiddenByUser = false;
     if (serialMonitor) serialMonitor.style.display = 'block';
     if (serialLog) serialLog.innerHTML = '';
-    setLedState(true);
-    startSketchLoop();
+    if (activeLesson === 3) {
+      setLedState(isPushButtonDown);
+      appendSerialLine('READY: Click & hold the red 3D push button');
+    } else {
+      setLedState(true);
+      startSketchLoop();
+    }
     syncInspRunButton();
   } else {
     stopSketch();
@@ -2128,6 +2373,7 @@ btnRunSketch.addEventListener('click', () => {
 // 12. Lesson Carousel Interaction & Choreographed Transition
 const lessonBtn1 = document.getElementById('lesson-btn-1');
 const lessonBtn2 = document.getElementById('lesson-btn-2');
+const lessonBtn3 = document.getElementById('lesson-btn-3');
 
 interface Lesson2AnimState {
   startTime: number;
@@ -2186,11 +2432,14 @@ lessonBtn1?.addEventListener('click', () => {
   selectPart(null);
   currentlyHoveredPart = null;
   hoverPartCard?.classList.add('hidden');
+  activeLesson = 1;
   lessonBtn1.classList.add('active');
   lessonBtn2?.classList.remove('active');
+  lessonBtn3?.classList.remove('active');
   lesson2Anim = null;
   activePreset = 'uno';
   resetLesson2RestState();
+  lesson3Group.visible = false;
   breadboardGroup.visible = false;
   gridMat.uniforms.center.value.set(0, 0);
   gridMat.uniforms.inner.value = 38.0;
@@ -2216,9 +2465,12 @@ lessonBtn2?.addEventListener('click', () => {
   selectPart(null);
   currentlyHoveredPart = null;
   hoverPartCard?.classList.add('hidden');
+  activeLesson = 2;
   lessonBtn2.classList.add('active');
   lessonBtn1?.classList.remove('active');
+  lessonBtn3?.classList.remove('active');
   activePreset = 'workbench';
+  lesson3Group.visible = false;
   breadboardGroup.visible = true;
 
   // Prepare choreographed Lesson 2 build-in sequence
@@ -2258,6 +2510,41 @@ lessonBtn2?.addEventListener('click', () => {
   if (mBb) mBb.style.display = 'block';
   syncSchematicContent();
   syncSidebarForLesson(2);
+});
+
+lessonBtn3?.addEventListener('click', () => {
+  if (isRunning) stopSketch();
+  selectPart(null);
+  currentlyHoveredPart = null;
+  hoverPartCard?.classList.add('hidden');
+  activeLesson = 3;
+  lessonBtn3.classList.add('active');
+  lessonBtn1?.classList.remove('active');
+  lessonBtn2?.classList.remove('active');
+  lesson2Anim = null;
+  activePreset = 'workbench';
+  resetLesson2RestState();
+  breadboardGroup.visible = true;
+  lesson3Group.visible = true;
+  setPushButtonPressed(false);
+
+  gridMat.uniforms.center.value.set(38, -24);
+  gridMat.uniforms.inner.value = 65.0;
+  gridMat.uniforms.outer.value = 185.0;
+  shadowLight.target.position.set(38, 0, -24);
+  const p = cameraPresets.workbench;
+  animateCameraTo({
+    target: p.target,
+    zoom: getPresetZoom('workbench'),
+    azimuth: p.azimuth,
+    elevation: p.elevation
+  }, 750);
+  const bEl = document.getElementById('badge-breadboard');
+  if (bEl) bEl.style.display = 'flex';
+  const mBb = document.getElementById('minimap-bb');
+  if (mBb) mBb.style.display = 'block';
+  syncSchematicContent();
+  syncSidebarForLesson(3);
 });
 
 // 13. Animation Render Loop
@@ -2408,6 +2695,7 @@ function animate() {
   if (showCurrentFlow && isRunning && ledState) {
     wireD13Flow.update(time);
     wireGndFlow.update(time);
+    if (lesson3Group.visible) wireD2Flow.update(time);
   }
 
   const zoomScale = cameraView.zoom;

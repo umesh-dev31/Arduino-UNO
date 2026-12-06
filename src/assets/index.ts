@@ -11,3 +11,4 @@ export * from './breadboard';
 export * from './wires';
 export * from './led';
 export * from './resistor';
+export * from './button';

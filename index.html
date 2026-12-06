@@ -441,6 +441,43 @@
               </button>
             </header>
             <div class="schematic-body">
+              <!-- Lesson 3: Push a Button Circuit Schematic (5V + 10k Pull-Down + D2 -> D13 LED) -->
+              <svg id="schematic-svg-l3" class="schematic-svg" viewBox="0 0 290 120" style="display: none;">
+                <rect x="12" y="22" width="76" height="74" rx="6" fill="#fdfaf3" stroke="#18213d" stroke-width="1.8" />
+                <text x="50" y="42" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="800" font-size="11.5" fill="#18213d" letter-spacing="0.05em">ARDUINO</text>
+                <text x="79" y="60" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5" fill="#18213d">D2</text>
+                <text x="79" y="84" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5" fill="#18213d">D13</text>
+
+                <!-- 5V -> Switch -> D2 node -> 10k Pull-Down -> GND -->
+                <text x="155" y="12" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#d64527">5V</text>
+                <line x1="155" y1="15" x2="155" y2="25" stroke="#d64527" stroke-width="1.6" />
+                <line id="schematic-btn-blade" x1="155" y1="25" x2="147" y2="44" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                <circle cx="155" cy="25" r="2.2" fill="#18213d" />
+                <circle cx="155" cy="46" r="2.2" fill="#18213d" />
+
+                <!-- D2 wire -->
+                <text id="schematic-l3-d2-state" x="114" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#8c8577">LOW</text>
+                <line class="schematic-wire" x1="88" y1="56" x2="155" y2="56" stroke="#18213d" stroke-width="1.7" />
+                <line x1="155" y1="46" x2="155" y2="56" stroke="#18213d" stroke-width="1.7" />
+                <!-- 10k Pull-Down Resistor -->
+                <polyline points="155,56 161,59 149,63 161,67 149,71 161,75 155,78" fill="none" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+                <text x="172" y="70" font-family="Barlow, sans-serif" font-weight="600" font-size="9" fill="#5c6066">10 kΩ</text>
+                <line x1="155" y1="78" x2="155" y2="96" stroke="#18213d" stroke-width="1.6" />
+                <line x1="146" y1="96" x2="164" y2="96" stroke="#18213d" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="149" y1="100" x2="161" y2="100" stroke="#18213d" stroke-width="1.6" stroke-linecap="round" />
+
+                <!-- D13 -> 220 Ohm -> LED -> GND -->
+                <text id="schematic-l3-d13-state" x="114" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#8c8577">LOW</text>
+                <line class="schematic-wire" x1="88" y1="80" x2="188" y2="80" stroke="#18213d" stroke-width="1.7" />
+                <polyline points="188,80 192,75 197,85 202,75 207,85 212,75 216,80" fill="none" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+                <text x="202" y="70" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="9" fill="#5c6066">220 Ω</text>
+                <line class="schematic-wire" x1="216" y1="80" x2="232" y2="80" stroke="#18213d" stroke-width="1.7" />
+                <polygon id="schematic-l3-led-diode" points="232,72 232,88 246,80" fill="#b8322a" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                <line x1="246" y1="72" x2="246" y2="88" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                <polyline points="246,80 264,80 264,96" fill="none" stroke="#18213d" stroke-width="1.6" />
+                <line x1="255" y1="96" x2="273" y2="96" stroke="#18213d" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="258" y1="100" x2="270" y2="100" stroke="#18213d" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
               <!-- Lesson 1: Meet the Board (Onboard "L" LED on D13 Schematic) -->
               <svg id="schematic-svg-l1" class="schematic-svg" viewBox="0 0 290 112" style="display: none;">
                 <!-- Arduino D13 Box -->
@@ -904,23 +941,33 @@
           </div>
 
           <!-- Lesson 3 -->
-          <div class="lesson-card">
+          <div class="lesson-card" id="lesson-btn-3">
             <div class="lesson-thumb">
               <svg viewBox="0 0 48 46" class="thumb-iso-svg">
                 <!-- Push Button Legs -->
-                <line x1="10" y1="31" x2="10" y2="37" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
-                <line x1="24" y1="38" x2="24" y2="43" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
-                <line x1="38" y1="30" x2="38" y2="36" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
-                <!-- Housing -->
-                <polygon points="8,24 24,15 40,24 24,33" fill="#475569" stroke="#18213d" stroke-width="1.6"
+                <line x1="10" y1="30" x2="10" y2="37" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                <line x1="24" y1="37" x2="24" y2="43" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                <line x1="38" y1="30" x2="38" y2="37" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                <!-- Dark Charcoal Housing -->
+                <polygon points="8,24 24,15 40,24 24,33" fill="#262a33" stroke="#18213d" stroke-width="1.6"
                   stroke-linejoin="round" />
-                <polygon points="8,24 24,33 24,38 8,29" fill="#334155" stroke="#18213d" stroke-width="1.6"
+                <polygon points="8,24 24,33 24,38 8,29" fill="#1e222a" stroke="#18213d" stroke-width="1.6"
                   stroke-linejoin="round" />
-                <polygon points="24,33 40,24 40,29 24,38" fill="#1e293b" stroke="#18213d" stroke-width="1.6"
+                <polygon points="24,33 40,24 40,29 24,38" fill="#15181e" stroke="#18213d" stroke-width="1.6"
                   stroke-linejoin="round" />
-                <!-- Red Cap -->
-                <ellipse cx="24" cy="22" rx="9" ry="5" fill="#dc2626" stroke="#18213d" stroke-width="1.5" />
-                <ellipse cx="24" cy="18.5" rx="9" ry="5" fill="#ef4444" stroke="#18213d" stroke-width="1.5" />
+                <!-- Crisp Off-White Inner Plate -->
+                <polygon points="11.5,24 24,17 36.5,24 24,31" fill="#e6eaef" stroke="#18213d" stroke-width="1.1"
+                  stroke-linejoin="round" />
+                <!-- 4 Corner Rivets -->
+                <circle cx="24" cy="19.2" r="1.1" fill="#262a33" />
+                <circle cx="14.8" cy="24" r="1.1" fill="#262a33" />
+                <circle cx="33.2" cy="24" r="1.1" fill="#262a33" />
+                <circle cx="24" cy="28.8" r="1.1" fill="#262a33" />
+                <!-- Rounded Coral-Red Dome Cap -->
+                <path d="M16.5,23.5 L16.5,19.5 A7.5,5.5 0 0,1 31.5,19.5 L31.5,23.5 A7.5,4.2 0 0,1 16.5,23.5 Z"
+                  fill="#df5344" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M19,18.2 A4.5,2.5 0 0,1 24,16.5" fill="none" stroke="#fca5a5" stroke-width="1.4"
+                  stroke-linecap="round" />
               </svg>
             </div>
             <span class="lesson-name">3. PUSH A BUTTON</span>
