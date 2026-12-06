@@ -582,14 +582,41 @@
           </div>
 
           <!-- Minimap (Bottom-Left) -->
-          <div class="minimap-card">
-            <svg viewBox="0 0 100 80" class="minimap-svg">
-              <!-- Arduino Uno Board -->
-              <polygon id="minimap-uno" points="50,15 85,38 50,62 15,38" fill="#3b5284" stroke="#223358"
-                stroke-width="2"></polygon>
-              <!-- Breadboard (Lesson 2) -->
-              <polygon id="minimap-bb" points="85,15 115,32 85,50 55,33" fill="#ebe3d2" stroke="#cfc1aa"
-                stroke-width="2" style="display: none;"></polygon>
+          <div class="minimap-card" title="Workbench Overview">
+            <svg viewBox="0 0 120 80" class="minimap-svg">
+              <!-- Subtle Workbench Grid -->
+              <g stroke="#e6dfd2" stroke-width="0.6">
+                <line x1="0" y1="20" x2="120" y2="20" />
+                <line x1="0" y1="40" x2="120" y2="40" />
+                <line x1="0" y1="60" x2="120" y2="60" />
+                <line x1="30" y1="0" x2="30" y2="80" />
+                <line x1="60" y1="0" x2="60" y2="80" />
+                <line x1="90" y1="0" x2="90" y2="80" />
+              </g>
+              <!-- Arduino Uno Board (Left) -->
+              <g id="minimap-uno">
+                <polygon points="34,20 58,34 34,48 10,34" fill="#3b5284" stroke="#223358" stroke-width="1.6" stroke-linejoin="round" />
+                <!-- USB-B Port -->
+                <polygon points="15,29 22,25 26,27.5 19,31.5" fill="#cbd5e1" stroke="#223358" stroke-width="1" />
+                <!-- ATmega328P Chip -->
+                <polygon points="34,30 43,35 37,39 28,34" fill="#1e293b" />
+                <!-- Pin Headers -->
+                <line x1="25" y1="26" x2="45" y2="37.5" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                <line x1="21" y1="39" x2="33" y2="46" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+              </g>
+              <!-- Breadboard & Circuit (Lessons 2 & 3, Right) -->
+              <g id="minimap-bb" style="display: none;">
+                <polygon points="86,18 112,33 86,48 60,33" fill="#ebe3d2" stroke="#b8aa92" stroke-width="1.5" stroke-linejoin="round" />
+                <!-- Center Trench -->
+                <line x1="73" y1="25.5" x2="99" y2="40.5" stroke="#cfc4b0" stroke-width="1.8" />
+                <!-- Jumper Wires (UNO -> Breadboard) -->
+                <path d="M40,29 Q60,10 80,26" fill="none" stroke="#e2a542" stroke-width="1.4" stroke-linecap="round" />
+                <path d="M38,31 Q60,13 84,28" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" />
+                <!-- LED Dot -->
+                <circle cx="85" cy="29" r="2.4" fill="#e03e36" stroke="#18213d" stroke-width="0.9" />
+              </g>
+              <!-- Active Focus Frame -->
+              <rect x="6" y="10" width="108" height="60" rx="4" fill="none" stroke="#14b8a6" stroke-width="1" stroke-dasharray="3 2" opacity="0.65" />
             </svg>
           </div>
 
