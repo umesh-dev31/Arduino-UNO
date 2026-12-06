@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 /**
- * Builds a 3-pin breadboard 10 kΩ rotary potentiometer with a blue housing,
- * 3 silver 2.54 mm-spaced pins, and a rotatable dark charcoal knob with white indicator.
+ * Builds a 3-pin breadboard 10 kΩ rotary potentiometer with a chunky blue housing,
+ * 3 silver 2.54 mm-spaced pins, and a large rotatable dark charcoal knob with white indicator.
  */
 export function buildPotentiometer(): THREE.Group {
   const group = new THREE.Group();
@@ -13,8 +13,8 @@ export function buildPotentiometer(): THREE.Group {
     roughness: 0.45,
     metalness: 0.08
   });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(8.2, 4.4, 8.2), baseMat);
-  base.position.y = 3.2;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(11.6, 5.2, 11.6), baseMat);
+  base.position.y = 3.8;
   base.castShadow = true;
   base.receiveShadow = true;
   group.add(base);
@@ -25,17 +25,17 @@ export function buildPotentiometer(): THREE.Group {
     roughness: 0.55,
     metalness: 0.1
   });
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 1.0, 24), darkMat);
-  collar.position.y = 5.8;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.9, 1.2, 28), darkMat);
+  collar.position.y = 6.9;
   collar.castShadow = true;
   group.add(collar);
 
   // Rotatable knob group
   const knob = new THREE.Group();
-  knob.position.y = 6.3;
+  knob.position.y = 7.5;
 
-  const knobBody = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.7, 4.2, 28), darkMat);
-  knobBody.position.y = 2.1;
+  const knobBody = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.5, 5.6, 32), darkMat);
+  knobBody.position.y = 2.8;
   knobBody.castShadow = true;
   knobBody.receiveShadow = true;
   knob.add(knobBody);
@@ -46,8 +46,8 @@ export function buildPotentiometer(): THREE.Group {
     roughness: 0.3,
     metalness: 0.05
   });
-  const pointer = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 2.2), pointerMat);
-  pointer.position.set(0, 4.25, -1.1);
+  const pointer = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 3.2), pointerMat);
+  pointer.position.set(0, 5.65, -1.6);
   knob.add(pointer);
 
   group.add(knob);

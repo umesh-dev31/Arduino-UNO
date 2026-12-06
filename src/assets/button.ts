@@ -7,14 +7,14 @@ import * as THREE from 'three';
 export function buildPushButton(): THREE.Group {
   const group = new THREE.Group();
 
-  // Dark charcoal outer housing (6.4 x 3.0 x 6.4 mm) forming a crisp dark rim
+  // Dark charcoal outer housing (9.4 x 3.6 x 9.4 mm, 12 mm tactile style)
   const bodyMat = new THREE.MeshStandardMaterial({
     color: '#262a33',
     roughness: 0.6,
     metalness: 0.08
   });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.0, 6.4), bodyMat);
-  body.position.y = 2.3;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(9.4, 3.6, 9.4), bodyMat);
+  body.position.y = 2.6;
   body.castShadow = true;
   body.receiveShadow = true;
   group.add(body);
@@ -25,23 +25,23 @@ export function buildPushButton(): THREE.Group {
     roughness: 0.32,
     metalness: 0.15
   });
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.3, 5.3), plateMat);
-  plate.position.y = 3.82;
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.32, 7.8), plateMat);
+  plate.position.y = 4.42;
   plate.castShadow = true;
   plate.receiveShadow = true;
   group.add(plate);
 
   // 4 dark corner rivets on the white plate
-  const rivetGeo = new THREE.CylinderGeometry(0.32, 0.34, 0.38, 12);
+  const rivetGeo = new THREE.CylinderGeometry(0.45, 0.48, 0.45, 12);
   const rivetOffsets = [
-    [-2.0, -2.0],
-    [2.0, -2.0],
-    [-2.0, 2.0],
-    [2.0, 2.0]
+    [-2.95, -2.95],
+    [2.95, -2.95],
+    [-2.95, 2.95],
+    [2.95, 2.95]
   ];
   for (const [rx, rz] of rivetOffsets) {
     const rivet = new THREE.Mesh(rivetGeo, bodyMat);
-    rivet.position.set(rx, 3.92, rz);
+    rivet.position.set(rx, 4.52, rz);
     group.add(rivet);
   }
 
@@ -52,23 +52,23 @@ export function buildPushButton(): THREE.Group {
     roughness: 0.38,
     metalness: 0.04
   });
-  const capBase = new THREE.Mesh(new THREE.CylinderGeometry(1.92, 1.98, 1.15, 24), capMat);
-  capBase.position.y = 0.58;
+  const capBase = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 2.95, 1.55, 28), capMat);
+  capBase.position.y = 0.78;
   capBase.castShadow = true;
   capBase.receiveShadow = true;
   capGroup.add(capBase);
 
   const capDome = new THREE.Mesh(
-    new THREE.SphereGeometry(1.92, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    new THREE.SphereGeometry(2.85, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
     capMat
   );
   capDome.scale.set(1, 0.45, 1);
-  capDome.position.y = 1.15;
+  capDome.position.y = 1.55;
   capDome.castShadow = true;
   capDome.receiveShadow = true;
   capGroup.add(capDome);
 
-  capGroup.position.y = 3.96;
+  capGroup.position.y = 4.56;
   group.add(capGroup);
 
   // 4 silver through-hole legs spanning 2.54mm x 7.62mm (across center trench)
@@ -91,7 +91,7 @@ export function buildPushButton(): THREE.Group {
   }
 
   group.userData.cap = capGroup;
-  group.userData.capRestY = 3.96;
-  group.userData.capPressedY = 3.35;
+  group.userData.capRestY = 4.56;
+  group.userData.capPressedY = 3.85;
   return group;
 }

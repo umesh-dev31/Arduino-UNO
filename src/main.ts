@@ -9,8 +9,6 @@ import {
   buildLED,
   buildResistor,
   buildPushButton,
-  buildPotentiometer,
-  setPotentiometerAngle,
   setLEDState,
   setLEDColor,
   attachWireCurrentFlow,
@@ -454,69 +452,10 @@ const wireD2Flow = attachWireCurrentFlow(wireD2, {
 });
 wireD2Flow.setFlowing(false);
 
-let activeLesson: 1 | 2 | 3 | 4 = 1;
+let activeLesson: 1 | 2 | 3 = 1;
 let isPushButtonDown = false;
 let buttonLogicMode: 'hold' | 'toggle' = 'hold';
 let toggleLedOn = false;
-
-// Lesson 4 Hardware: 10 kΩ Potentiometer + 5V (Red) + A0 (Green) + GND (Black)
-const lesson4Group = new THREE.Group();
-lesson4Group.visible = false;
-breadboardGroup.add(lesson4Group);
-
-const bbCol21ePos = breadboard.position.clone().add(getBreadboardPin(21, 'e', 30));
-const bbCol20cPos = breadboard.position.clone().add(getBreadboardPin(20, 'c', 30));
-const bbCol21cPos = breadboard.position.clone().add(getBreadboardPin(21, 'c', 30));
-const bbCol22cPos = breadboard.position.clone().add(getBreadboardPin(22, 'c', 30));
-
-const [a0x, a0y, a0z] = getUnoPin('A0');
-const unoA0 = unoBoard.position.clone().add(new THREE.Vector3(a0x, a0y, a0z));
-const [gnd4x, gnd4y, gnd4z] = getUnoPin('GND');
-const unoGnd4 = unoBoard.position.clone().add(new THREE.Vector3(gnd4x, gnd4y, gnd4z));
-
-const potentiometer = buildPotentiometer();
-potentiometer.position.copy(bbCol21ePos);
-registerLiftablePart(potentiometer, 'potentiometer', '10 KΩ POTENTIOMETER', 'Drag the knob to turn it: the middle leg slides from 0 V to 5 V.', true, 0);
-lesson4Group.add(potentiometer);
-
-const wirePot5V = buildWire(uno5V, bbCol20cPos, '#d64a3a', { arch: 28 });
-registerLiftablePart(wirePot5V, 'wirePot5V', 'JUMPER WIRE (5V)', 'Supplies 5 V to the left leg of the potentiometer.', true);
-lesson4Group.add(wirePot5V);
-
-const wirePotA0 = buildWire(unoA0, bbCol21cPos, '#2d8a4e', { arch: 26 });
-registerLiftablePart(wirePotA0, 'wirePotA0', 'JUMPER WIRE (A0)', 'Reads the analog wiper voltage (0–5 V) on pin A0.', true);
-lesson4Group.add(wirePotA0);
-const wirePotA0Flow = attachWireCurrentFlow(wirePotA0, '#4ade80');
-
-const wirePotGnd = buildWire(unoGnd4, bbCol22cPos, '#262a33', { arch: 24 });
-registerLiftablePart(wirePotGnd, 'wirePotGnd', 'JUMPER WIRE (GND)', 'Connects the right leg of the potentiometer to GND.', true);
-lesson4Group.add(wirePotGnd);
-
-let potValue = 768;
-
-function setPotentiometerValue(val: number) {
-  potValue = Math.max(0, Math.min(1023, Math.round(val)));
-  setPotentiometerAngle(potentiometer, potValue);
-  const pwm = Math.round((potValue / 1023) * 255);
-  const pct = Math.round((potValue / 1023) * 100);
-  const volts = ((potValue / 1023) * 5).toFixed(2);
-
-  if (activeLesson === 4) {
-    setLEDState(led5mm, potValue > 10);
-    const a0El = document.getElementById('schematic-l4-a0-state');
-    if (a0El) a0El.textContent = `${volts} V`;
-    const d9El = document.getElementById('schematic-l4-d9-state');
-    if (d9El) d9El.textContent = `PWM ${pct}%`;
-    const l4Diode = document.getElementById('schematic-l4-led-diode');
-    if (l4Diode) l4Diode.setAttribute('fill', potValue > 10 ? '#e03e36' : '#f1d4d2');
-    const sliderEl = document.getElementById('pot-slider-input') as HTMLInputElement | null;
-    if (sliderEl && Number(sliderEl.value) !== potValue) sliderEl.value = String(potValue);
-    const valEl = document.getElementById('pot-slider-val');
-    if (valEl) valEl.textContent = String(potValue);
-  }
-  if (wirePotA0Flow) wirePotA0Flow.setActive(activeLesson === 4 && potValue > 10);
-}
-setPotentiometerAngle(potentiometer, potValue);
 
 function setPushButtonPressed(pressed: boolean) {
   isPushButtonDown = pressed;
@@ -911,76 +850,6 @@ function syncSidebarForLesson(lesson: 1 | 2 | 3) {
 <span class="code-line" id="line-low"><span class="ln">11</span>   <span class="fn">digitalWrite</span>(<span class="cn">LED</span>, pressed);</span>
 <span class="ln">12</span> }`;
     }
-  } else if (lesson === 4) {
-    if (overviewInfoCard) {
-      overviewInfoCard.innerHTML = `
-        <div class="card-top-row"><h2 class="card-main-title">TURN A KNOB</h2></div>
-        <p class="card-desc">Read a continuous 0–5 V signal from a 10 kΩ potentiometer on analog pin A0, and dim the LED smoothly with PWM on pin ~9.</p>
-        <div class="features-list">
-          <div class="feature-item">
-            <div class="feature-icon"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="12" x2="16" y2="8"></line></svg></div>
-            <span>Drag the knob slider or rotate in 3D</span>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polyline points="3 17 9 11 13 15 21 7"></polyline></svg></div>
-            <span>Read 0–1023 with <code>analogRead(A0)</code></span>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 12h4l3-6 4 12 3-6h6"></path></svg></div>
-            <span>Dim the LED with <code>analogWrite()</code></span>
-          </div>
-        </div>
-      `;
-    }
-    if (pinoutInfoCard) {
-      pinoutInfoCard.innerHTML = `
-        <h2 class="card-main-title">PINOUT</h2>
-        <p class="card-desc">How the potentiometer and LED are wired.</p>
-        <table class="pinout-wire-table">
-          <thead><tr><th>PIN</th><th>CONNECTS TO</th><th>WHAT IT DOES</th></tr></thead>
-          <tbody>
-            <tr><td><span class="pin-cell"><span class="pin-dot" style="background:#d64a3a"></span>5V</span></td><td class="pin-connects">Pot (left)</td><td>Top of the 10 kΩ voltage divider.</td></tr>
-            <tr><td><span class="pin-cell"><span class="pin-dot" style="background:#2d8a4e"></span>A0</span></td><td class="pin-connects">Pot (wiper)</td><td>Reads 0–5 V as 0–1023.</td></tr>
-            <tr><td><span class="pin-cell"><span class="pin-dot navy"></span>GND</span></td><td class="pin-connects">Pot (right) &amp; LED (–)</td><td>Bottom of divider &amp; LED return.</td></tr>
-            <tr><td><span class="pin-cell"><span class="pin-dot orange"></span>~D9</span></td><td class="pin-connects">220 Ω → LED (+)</td><td>PWM output (0–255) controls brightness.</td></tr>
-          </tbody>
-        </table>
-      `;
-    }
-    if (exampleInfoCard) {
-      exampleInfoCard.innerHTML = `
-        <h2 class="card-main-title">HOW THE CODE WORKS</h2>
-        <div class="example-steps">
-          <div class="example-step"><span class="step-num">1</span><span><code>analogRead(A0)</code> measures the wiper voltage as a 10-bit number (<code>0–1023</code>).</span></div>
-          <div class="example-step"><span class="step-num">2</span><span><code>map(val, 0, 1023, 0, 255)</code> scales it to an 8-bit PWM duty cycle.</span></div>
-          <div class="example-step"><span class="step-num">3</span><span><code>analogWrite(LED, pwm)</code> pulses pin ~9 to vary LED brightness.</span></div>
-        </div>
-      `;
-    }
-    if (specsInfoCard) {
-      specsInfoCard.innerHTML = `
-        <h2 class="card-main-title">SPECIFICATIONS</h2>
-        <div class="spec-cards-grid">
-          <div class="spec-box"><span class="spec-box-label">POTENTIOMETER</span><span class="spec-box-val">10 kΩ linear taper</span></div>
-          <div class="spec-box"><span class="spec-box-label">ADC</span><span class="spec-box-val">10-bit (0–1023)</span></div>
-          <div class="spec-box"><span class="spec-box-label">PWM</span><span class="spec-box-val">8-bit (0–255) @ 490 Hz</span></div>
-          <div class="spec-box"><span class="spec-box-label">VOLTAGE</span><span class="spec-box-val">0.00 V – 5.00 V</span></div>
-        </div>
-      `;
-    }
-    if (editorPreCode) {
-      editorPreCode.innerHTML = `<span class="ln">1</span>  <span class="kw">const int</span> <span class="cn">POT</span> = <span class="cn">A0</span>;
-<span class="ln">2</span>  <span class="kw">const int</span> <span class="cn">LED</span> = <span class="num">9</span>;
-<span class="ln">3</span>  
-<span class="ln">4</span>  <span class="kw">void</span> <span class="fn">setup</span>() {
-<span class="ln">5</span>    <span class="fn">pinMode</span>(<span class="cn">LED</span>, <span class="cn">OUTPUT</span>);
-<span class="ln">6</span>  }
-<span class="ln">7</span>  
-<span class="ln">8</span>  <span class="kw">void</span> <span class="fn">loop</span>() {
-<span class="code-line" id="line-high"><span class="ln">9</span>    <span class="kw">int</span> val = <span class="fn">analogRead</span>(<span class="cn">POT</span>);</span>
-<span class="code-line" id="line-low"><span class="ln">10</span>   <span class="fn">analogWrite</span>(<span class="cn">LED</span>, <span class="fn">map</span>(val, <span class="num">0</span>, <span class="num">1023</span>, <span class="num">0</span>, <span class="num">255</span>));</span>
-<span class="ln">11</span> }`;
-    }
   }
   lineHigh = document.getElementById('line-high');
   lineLow = document.getElementById('line-low');
@@ -1058,27 +927,6 @@ inspRun?.addEventListener('click', () => {
 function renderInspectorRowsForKey(key: string | null) {
   if (!inspRows) return;
   inspRows.innerHTML = '';
-
-  if (key === 'potentiometer') {
-    if (inspDesc) inspDesc.textContent = 'Drag the knob to turn it: the middle leg slides from 0 V to 5 V.';
-    if (inspRun) inspRun.style.display = 'none';
-
-    const potBlock = document.createElement('div');
-    potBlock.className = 'insp-control-block';
-    potBlock.innerHTML = `
-      <div class="insp-control-head">
-        <span class="insp-control-label">KNOB POSITION</span>
-        <span class="insp-control-val" id="pot-slider-val">${potValue}</span>
-      </div>
-      <input type="range" id="pot-slider-input" class="insp-slider" min="0" max="1023" step="1" value="${potValue}" />
-    `;
-    inspRows.appendChild(potBlock);
-    const slider = potBlock.querySelector('#pot-slider-input') as HTMLInputElement | null;
-    slider?.addEventListener('input', () => {
-      setPotentiometerValue(Number(slider.value));
-    });
-    return;
-  }
 
   if (key === 'pushButton') {
     if (inspDesc) inspDesc.textContent = 'Press and hold it: the two sides connect while it is down.';
@@ -1964,11 +1812,9 @@ function checkInteractiveHover(e: PointerEvent): boolean {
       }
     }
 
-    const interactiveTargets = lesson4Group.visible
-      ? [potentiometer, wirePot5V, wirePotA0, wirePotGnd, led5mm, resistor, wireD13, wireGnd, breadboard]
-      : lesson3Group.visible
-        ? [pushButton, pullDownResistor, wire5V, wireD2, led5mm, resistor, wireD13, wireGnd, breadboard]
-        : [led5mm, resistor, wireD13, wireGnd, breadboard];
+    const interactiveTargets = lesson3Group.visible
+      ? [pushButton, pullDownResistor, wire5V, wireD2, led5mm, resistor, wireD13, wireGnd, breadboard]
+      : [led5mm, resistor, wireD13, wireGnd, breadboard];
     let matchedObj: THREE.Object3D | null = null;
 
     for (const obj of interactiveTargets) {
@@ -2248,20 +2094,11 @@ function appendSerialLine(text: string) {
 
 function syncSchematicContent() {
   if (schematicSub) {
-    schematicSub.textContent =
-      activeLesson === 4
-        ? 'TURN A KNOB'
-        : activeLesson === 3
-          ? 'PUSH A BUTTON'
-          : activeLesson === 2
-            ? 'BLINK AN LED'
-            : 'MEET THE BOARD';
+    schematicSub.textContent = activeLesson === 3 ? 'PUSH A BUTTON' : (activeLesson === 2 ? 'BLINK AN LED' : 'MEET THE BOARD');
   }
   if (schematicSvgL1) schematicSvgL1.style.display = activeLesson === 1 ? 'block' : 'none';
   if (schematicSvgL2) schematicSvgL2.style.display = activeLesson === 2 ? 'block' : 'none';
   if (schematicSvgL3) schematicSvgL3.style.display = activeLesson === 3 ? 'block' : 'none';
-  const schematicSvgL4 = document.getElementById('schematic-svg-l4');
-  if (schematicSvgL4) schematicSvgL4.style.display = activeLesson === 4 ? 'block' : 'none';
 }
 
 function toggleSchematic(force?: boolean) {
@@ -2621,9 +2458,6 @@ lessonBtn1?.addEventListener('click', () => {
   if (mBb) mBb.style.display = 'none';
   const mL3 = document.getElementById('minimap-l3');
   if (mL3) mL3.style.display = 'none';
-  const mL4 = document.getElementById('minimap-l4');
-  if (mL4) mL4.style.display = 'none';
-  lesson4Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(1);
 });
@@ -2678,9 +2512,6 @@ lessonBtn2?.addEventListener('click', () => {
   if (mBb) mBb.style.display = 'block';
   const mL3 = document.getElementById('minimap-l3');
   if (mL3) mL3.style.display = 'none';
-  const mL4 = document.getElementById('minimap-l4');
-  if (mL4) mL4.style.display = 'none';
-  lesson4Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(2);
 });
@@ -2718,39 +2549,8 @@ lessonBtn3?.addEventListener('click', () => {
   if (mBb) mBb.style.display = 'block';
   const mL3 = document.getElementById('minimap-l3');
   if (mL3) mL3.style.display = 'block';
-  const mL4 = document.getElementById('minimap-l4');
-  if (mL4) mL4.style.display = 'none';
-  lesson4Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(3);
-});
-
-document.getElementById('lesson-btn-4')?.addEventListener('click', () => {
-  if (activeLesson === 4) return;
-  activeLesson = 4;
-  document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('active'));
-  document.getElementById('lesson-btn-4')?.classList.add('active');
-  selectPart(null);
-  breadboardGroup.visible = true;
-  lesson3Group.visible = false;
-  lesson4Group.visible = true;
-  isPushButtonDown = false;
-  if (wireD2Flow) wireD2Flow.setActive(false);
-  setPotentiometerValue(potValue);
-  camTargetAim.set(16, 2, 0);
-  camTargetDist = 112;
-  camTargetYaw = 0.72;
-  camTargetPitch = 0.62;
-  const bEl = document.getElementById('badge-breadboard');
-  if (bEl) bEl.style.display = 'flex';
-  const mBb = document.getElementById('minimap-bb');
-  if (mBb) mBb.style.display = 'block';
-  const mL3 = document.getElementById('minimap-l3');
-  if (mL3) mL3.style.display = 'none';
-  const mL4 = document.getElementById('minimap-l4');
-  if (mL4) mL4.style.display = 'block';
-  syncSchematicContent();
-  syncSidebarForLesson(4);
 });
 
 // 13. Animation Render Loop
@@ -3014,9 +2814,6 @@ if (testLesson === '2') {
   if (mBb) mBb.style.display = 'block';
   const mL3 = document.getElementById('minimap-l3');
   if (mL3) mL3.style.display = 'none';
-  const mL4 = document.getElementById('minimap-l4');
-  if (mL4) mL4.style.display = 'none';
-  lesson4Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(2);
 }
