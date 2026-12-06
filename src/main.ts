@@ -973,13 +973,16 @@ function syncSidebarForLesson(lesson: 1 | 2 | 3) {
 <span class="ln">2</span>  <span class="kw">const int</span> <span class="cn">LED</span> = <span class="num">9</span>;
 <span class="ln">3</span>  
 <span class="ln">4</span>  <span class="kw">void</span> <span class="fn">setup</span>() {
-<span class="ln">5</span>    <span class="fn">pinMode</span>(<span class="cn">LED</span>, <span class="cn">OUTPUT</span>);
-<span class="ln">6</span>  }
-<span class="ln">7</span>  
-<span class="ln">8</span>  <span class="kw">void</span> <span class="fn">loop</span>() {
-<span class="code-line" id="line-high"><span class="ln">9</span>    <span class="kw">int</span> val = <span class="fn">analogRead</span>(<span class="cn">POT</span>);</span>
-<span class="code-line" id="line-low"><span class="ln">10</span>   <span class="fn">analogWrite</span>(<span class="cn">LED</span>, <span class="fn">map</span>(val, <span class="num">0</span>, <span class="num">1023</span>, <span class="num">0</span>, <span class="num">255</span>));</span>
-<span class="ln">11</span> }`;
+<span class="ln">5</span>    <span class="cn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+<span class="ln">6</span>    <span class="fn">pinMode</span>(<span class="cn">LED</span>, <span class="cn">OUTPUT</span>);
+<span class="ln">7</span>  }
+<span class="ln">8</span>  
+<span class="ln">9</span>  <span class="kw">void</span> <span class="fn">loop</span>() {
+<span class="code-line" id="line-high"><span class="ln">10</span>   <span class="kw">int</span> value = <span class="fn">analogRead</span>(<span class="cn">POT</span>);  <span class="cm">// 0-1023</span></span>
+<span class="code-line" id="line-low"><span class="ln">11</span>   <span class="fn">analogWrite</span>(<span class="cn">LED</span>, value / <span class="num">4</span>);  <span class="cm">// 0-255</span></span>
+<span class="ln">12</span>   <span class="cn">Serial</span>.<span class="fn">println</span>(value);
+<span class="ln">13</span>   <span class="fn">delay</span>(<span class="num">50</span>);
+<span class="ln">14</span> }`;
     }
   }
   lineHigh = document.getElementById('line-high');
