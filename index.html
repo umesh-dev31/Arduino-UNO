@@ -444,81 +444,53 @@
               <!-- Lesson 3: Push a Button Circuit Schematic (5V + 10k Pull-Down + D2 -> D13 LED) -->
               <svg id="schematic-svg-l3" class="schematic-svg" viewBox="0 0 290 120" style="display: none;">
                 <rect x="12" y="22" width="76" height="74" rx="6" fill="#fdfaf3" stroke="#18213d" stroke-width="1.8" />
-                <text x="50" y="42" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="800" font-size="11.5" fill="#18213d" letter-spacing="0.05em">ARDUINO</text>
-                <text x="79" y="60" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5" fill="#18213d">D2</text>
-                <text x="79" y="84" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5" fill="#18213d">D13</text>
+                <text x="50" y="42" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif"
+                  font-weight="800" font-size="11.5" fill="#18213d" letter-spacing="0.05em">ARDUINO</text>
+                <text x="79" y="60" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="700"
+                  font-size="9.5" fill="#18213d">D2</text>
+                <text x="79" y="84" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="700"
+                  font-size="9.5" fill="#18213d">D13</text>
 
                 <!-- 5V -> Switch -> D2 node -> 10k Pull-Down -> GND -->
-                <text x="155" y="12" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#d64527">5V</text>
+                <text x="155" y="12" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700"
+                  font-size="8.5" fill="#d64527">5V</text>
                 <line x1="155" y1="15" x2="155" y2="25" stroke="#d64527" stroke-width="1.6" />
-                <line id="schematic-btn-blade" x1="155" y1="25" x2="147" y2="44" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
+                <line id="schematic-btn-blade" x1="155" y1="25" x2="147" y2="44" stroke="#18213d" stroke-width="2"
+                  stroke-linecap="round" />
                 <circle cx="155" cy="25" r="2.2" fill="#18213d" />
                 <circle cx="155" cy="46" r="2.2" fill="#18213d" />
 
                 <!-- D2 wire -->
-                <text id="schematic-l3-d2-state" x="114" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#8c8577">LOW</text>
+                <text id="schematic-l3-d2-state" x="114" y="51" text-anchor="middle"
+                  font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#8c8577">LOW</text>
                 <line class="schematic-wire" x1="88" y1="56" x2="155" y2="56" stroke="#18213d" stroke-width="1.7" />
                 <line x1="155" y1="46" x2="155" y2="56" stroke="#18213d" stroke-width="1.7" />
                 <!-- 10k Pull-Down Resistor -->
-                <polyline points="155,56 161,59 149,63 161,67 149,71 161,75 155,78" fill="none" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
-                <text x="172" y="70" font-family="Barlow, sans-serif" font-weight="600" font-size="9" fill="#5c6066">10 kΩ</text>
+                <polyline points="155,56 161,59 149,63 161,67 149,71 161,75 155,78" fill="none" stroke="#18213d"
+                  stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+                <text x="172" y="70" font-family="Barlow, sans-serif" font-weight="600" font-size="9" fill="#5c6066">10
+                  kΩ</text>
                 <line x1="155" y1="78" x2="155" y2="96" stroke="#18213d" stroke-width="1.6" />
                 <line x1="146" y1="96" x2="164" y2="96" stroke="#18213d" stroke-width="1.6" stroke-linecap="round" />
                 <line x1="149" y1="100" x2="161" y2="100" stroke="#18213d" stroke-width="1.6" stroke-linecap="round" />
 
                 <!-- D13 -> 220 Ohm -> LED -> GND -->
-                <text id="schematic-l3-d13-state" x="114" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#8c8577">LOW</text>
+                <text id="schematic-l3-d13-state" x="114" y="75" text-anchor="middle"
+                  font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#8c8577">LOW</text>
                 <line class="schematic-wire" x1="88" y1="80" x2="188" y2="80" stroke="#18213d" stroke-width="1.7" />
-                <polyline points="188,80 192,75 197,85 202,75 207,85 212,75 216,80" fill="none" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
-                <text x="202" y="70" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="9" fill="#5c6066">220 Ω</text>
+                <polyline points="188,80 192,75 197,85 202,75 207,85 212,75 216,80" fill="none" stroke="#18213d"
+                  stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+                <text x="202" y="70" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600"
+                  font-size="9" fill="#5c6066">220 Ω</text>
                 <line class="schematic-wire" x1="216" y1="80" x2="232" y2="80" stroke="#18213d" stroke-width="1.7" />
-                <polygon id="schematic-l3-led-diode" points="232,72 232,88 246,80" fill="#b8322a" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                <polygon id="schematic-l3-led-diode" points="232,72 232,88 246,80" fill="#b8322a" stroke="#18213d"
+                  stroke-width="1.6" stroke-linejoin="round" />
                 <line x1="246" y1="72" x2="246" y2="88" stroke="#18213d" stroke-width="2" stroke-linecap="round" />
                 <polyline points="246,80 264,80 264,96" fill="none" stroke="#18213d" stroke-width="1.6" />
                 <line x1="255" y1="96" x2="273" y2="96" stroke="#18213d" stroke-width="1.6" stroke-linecap="round" />
                 <line x1="258" y1="100" x2="270" y2="100" stroke="#18213d" stroke-width="1.6" stroke-linecap="round" />
               </svg>
               <!-- Lesson 1: Meet the Board (Onboard "L" LED on D13 Schematic) -->
-              <!-- Lesson 4 Schematic: 5V -> 10 kΩ Potentiometer -> A0 & ~D9 (PWM) -> 220 Ω -> LED -> GND -->
-              <svg id="schematic-svg-l4" class="schematic-svg" viewBox="0 0 290 120" style="display: none;">
-                <!-- Arduino Block -->
-                <rect x="8" y="14" width="80" height="92" rx="6" fill="#f7f4ec" stroke="#18213d" stroke-width="1.8" />
-                <text x="48" y="34" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="11"
-                  fill="#18213d" letter-spacing="0.06em">ARDUINO</text>
-                <text x="80" y="54" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="10"
-                  fill="#5c6066">A0</text>
-                <text x="80" y="96" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="10"
-                  fill="#5c6066">~D9</text>
-
-                <!-- 5V Top Rail -> 10k Potentiometer -> GND -->
-                <text x="195" y="13" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#d64a3a">5V</text>
-                <line x1="195" y1="16" x2="195" y2="28" stroke="#d64a3a" stroke-width="1.7" />
-                <polyline points="195,28 190,32 200,37 190,42 200,47 190,52 195,56" fill="none" stroke="#18213d" stroke-width="1.7" stroke-linejoin="round" />
-                <text x="216" y="45" font-family="Barlow, sans-serif" font-weight="600" font-size="9.5" fill="#5c6066">10 kΩ</text>
-                <line x1="195" y1="56" x2="195" y2="68" stroke="#18213d" stroke-width="1.7" />
-                <line x1="187" y1="68" x2="203" y2="68" stroke="#18213d" stroke-width="1.8" stroke-linecap="round" />
-                <line x1="190" y1="72" x2="200" y2="72" stroke="#18213d" stroke-width="1.5" stroke-linecap="round" />
-                <line x1="193" y1="76" x2="197" y2="76" stroke="#18213d" stroke-width="1.3" stroke-linecap="round" />
-
-                <!-- Wiper Arrow -> A0 -->
-                <text id="schematic-l4-a0-state" x="128" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#d64a3a">3.75 V</text>
-                <line id="schematic-l4-a0-wire" class="schematic-wire" x1="88" y1="50" x2="186" y2="50" stroke="#e2a542" stroke-width="1.7" />
-                <polygon points="186,50 180,47 180,53" fill="#e2a542" />
-
-                <!-- ~D9 (PWM) -> 220 Ohm -> LED -> GND -->
-                <text id="schematic-l4-d9-state" x="116" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#d64a3a">PWM 75%</text>
-                <line class="schematic-wire" x1="88" y1="92" x2="140" y2="92" stroke="#d64a3a" stroke-width="1.7" />
-                <text x="158" y="79" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="9.5" fill="#5c6066">220 Ω</text>
-                <polyline points="140,92 144,86 149,98 154,86 159,98 164,86 169,98 173,92" fill="none" stroke="#18213d" stroke-width="1.7" stroke-linejoin="round" />
-                <line class="schematic-wire" x1="173" y1="92" x2="198" y2="92" stroke="#d64a3a" stroke-width="1.7" />
-                <polygon id="schematic-l4-led-diode" points="198,83 198,101 212,92" fill="#e03e36" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" />
-                <line x1="212" y1="83" x2="212" y2="101" stroke="#18213d" stroke-width="1.8" stroke-linecap="round" />
-                <line class="schematic-wire" x1="212" y1="92" x2="232" y2="92" stroke="#18213d" stroke-width="1.7" />
-                <line x1="232" y1="92" x2="232" y2="100" stroke="#18213d" stroke-width="1.7" />
-                <line x1="225" y1="100" x2="239" y2="100" stroke="#18213d" stroke-width="1.8" stroke-linecap="round" />
-                <line x1="228" y1="104" x2="236" y2="104" stroke="#18213d" stroke-width="1.5" stroke-linecap="round" />
-              </svg>
-
               <svg id="schematic-svg-l1" class="schematic-svg" viewBox="0 0 290 112" style="display: none;">
                 <!-- Arduino D13 Box -->
                 <rect x="12" y="16" width="76" height="48" rx="6" fill="#fdfaf3" stroke="#18213d" stroke-width="1.8" />
@@ -635,7 +607,8 @@
               </g>
               <!-- Arduino Uno Board (Left) -->
               <g id="minimap-uno">
-                <polygon points="34,20 58,34 34,48 10,34" fill="#3b5284" stroke="#223358" stroke-width="1.6" stroke-linejoin="round" />
+                <polygon points="34,20 58,34 34,48 10,34" fill="#3b5284" stroke="#223358" stroke-width="1.6"
+                  stroke-linejoin="round" />
                 <!-- USB-B Port -->
                 <polygon points="15,29 22,25 26,27.5 19,31.5" fill="#cbd5e1" stroke="#223358" stroke-width="1" />
                 <!-- ATmega328P Chip -->
@@ -646,7 +619,8 @@
               </g>
               <!-- Breadboard & Circuit (Lessons 2 & 3, Right) -->
               <g id="minimap-bb" style="display: none;">
-                <polygon points="86,18 112,33 86,48 60,33" fill="#ebe3d2" stroke="#b8aa92" stroke-width="1.5" stroke-linejoin="round" />
+                <polygon points="86,18 112,33 86,48 60,33" fill="#ebe3d2" stroke="#b8aa92" stroke-width="1.5"
+                  stroke-linejoin="round" />
                 <!-- Center Trench -->
                 <line x1="73" y1="25.5" x2="99" y2="40.5" stroke="#cfc4b0" stroke-width="1.8" />
                 <!-- Jumper Wires (UNO -> Breadboard) -->
@@ -656,21 +630,17 @@
                 <circle cx="85" cy="29" r="2.4" fill="#e03e36" stroke="#18213d" stroke-width="0.9" />
                 <!-- Lesson 3: 5V/D2 Wires & Push Button -->
                 <g id="minimap-l3" style="display: none;">
-                  <path d="M29,43 Q58,58 76,35" fill="none" stroke="#d64a3a" stroke-width="1.3" stroke-linecap="round" />
-                  <path d="M41,35 Q62,48 79,34" fill="none" stroke="#3d6fc4" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M29,43 Q58,58 76,35" fill="none" stroke="#d64a3a" stroke-width="1.3"
+                    stroke-linecap="round" />
+                  <path d="M41,35 Q62,48 79,34" fill="none" stroke="#3d6fc4" stroke-width="1.3"
+                    stroke-linecap="round" />
                   <rect x="75" y="31" width="6" height="6" rx="1" fill="#262a33" stroke="#18213d" stroke-width="0.8" />
                   <circle cx="78" cy="34" r="1.8" fill="#df5344" />
                 </g>
-                <!-- Lesson 4: 5V/A0 Wires & Potentiometer -->
-                <g id="minimap-l4" style="display: none;">
-                  <path d="M29,43 Q58,58 76,35" fill="none" stroke="#d64a3a" stroke-width="1.3" stroke-linecap="round" />
-                  <path d="M32,45 Q60,52 79,34" fill="none" stroke="#2d8a4e" stroke-width="1.3" stroke-linecap="round" />
-                  <rect x="74" y="30" width="7" height="7" rx="1" fill="#2f5597" stroke="#18213d" stroke-width="0.8" />
-                  <circle cx="77.5" cy="33.5" r="2.2" fill="#262a33" />
-                </g>
               </g>
               <!-- Active Focus Frame -->
-              <rect x="6" y="10" width="108" height="60" rx="4" fill="none" stroke="#14b8a6" stroke-width="1" stroke-dasharray="3 2" opacity="0.65" />
+              <rect x="6" y="10" width="108" height="60" rx="4" fill="none" stroke="#14b8a6" stroke-width="1"
+                stroke-dasharray="3 2" opacity="0.65" />
             </svg>
           </div>
 
