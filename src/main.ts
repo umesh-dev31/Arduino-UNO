@@ -2456,6 +2456,8 @@ lessonBtn1?.addEventListener('click', () => {
   if (bEl) bEl.style.display = 'none';
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'none';
+  const mL3 = document.getElementById('minimap-l3');
+  if (mL3) mL3.style.display = 'none';
   syncSchematicContent();
   syncSidebarForLesson(1);
 });
@@ -2508,6 +2510,8 @@ lessonBtn2?.addEventListener('click', () => {
   if (bEl) bEl.style.display = 'flex';
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'block';
+  const mL3 = document.getElementById('minimap-l3');
+  if (mL3) mL3.style.display = 'none';
   syncSchematicContent();
   syncSidebarForLesson(2);
 });
@@ -2543,6 +2547,8 @@ lessonBtn3?.addEventListener('click', () => {
   if (bEl) bEl.style.display = 'flex';
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'block';
+  const mL3 = document.getElementById('minimap-l3');
+  if (mL3) mL3.style.display = 'block';
   syncSchematicContent();
   syncSidebarForLesson(3);
 });
@@ -2806,6 +2812,8 @@ if (testLesson === '2') {
   if (bEl) bEl.style.display = 'flex';
   const mBb = document.getElementById('minimap-bb');
   if (mBb) mBb.style.display = 'block';
+  const mL3 = document.getElementById('minimap-l3');
+  if (mL3) mL3.style.display = 'none';
   syncSchematicContent();
   syncSidebarForLesson(2);
 }
