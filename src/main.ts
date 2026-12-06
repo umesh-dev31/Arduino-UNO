@@ -245,6 +245,11 @@ breadboard.traverse((child: any) => {
     child.receiveShadow = true;
     if (child.material) {
       child.material.side = THREE.DoubleSide;
+      // Remove texture to match localhost
+      if (child.material.map) {
+        child.material.map = null;
+        child.material.needsUpdate = true;
+      }
     }
   }
 });
