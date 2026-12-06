@@ -38,12 +38,16 @@ Switching to **2. Blink an LED** triggers a choreographed build-in animation—g
 - **Hold & Toggle Logic:** Switch between **Hold** (LED lit while pressed) and **Toggle** (each press flips the LED) in the Push Button Inspector.
 - **Interactive 3D Press & Current Flow:** Click and hold the 3D red dome cap to animate the switch, update the live `5V → Switch → D2 → 10 kΩ → GND` schematic, and stream `D2 -> HIGH` / `LOW` to the Serial Monitor.
 
+![Lesson 3 Push a Button](docs/screenshots/lesson3-button.png)
+
 ---
 
 ### Lesson 4: Turn a Knob (Analog Input & PWM Dimming)
 **4. Turn a Knob** introduces a 10 kΩ rotary potentiometer (`5V`, `A0` wiper, `GND` on the `POWER` header) and smooth PWM LED dimming from `~D9 (PWM)`.
 - **3D Knob Dragging & Inspector Slider:** Drag directly on the 3D potentiometer knob or use the `0–1023` **Knob Position** slider to rotate the knob, scale LED brightness (`analogWrite(LED, value / 4)`), and update the live `A0` voltage (`0.00–5.00 V`), `PWM %` pill, and `768 → 192` readout.
 - **Live Schematic & Current Flow:** Displays `5V → 10 kΩ Pot → A0` and `~D9 (PWM) → 220 Ω → LED → GND` with animated current pulses across all 5 wires.
+
+![Lesson 4 Turn a Knob](docs/screenshots/lesson4-potentiometer.png)
 
 ---
 
@@ -110,6 +114,8 @@ dilum/
 |       |-- loading-screen.png
 |       |-- home-view.png
 |       |-- lesson2-blink.png
+|       |-- lesson3-button.png
+|       |-- lesson4-potentiometer.png
 |       |-- schematic-view.png
 |       |-- rotated-view.png
 |       \-- component-inspector.png
