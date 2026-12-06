@@ -243,6 +243,9 @@ breadboard.traverse((child: any) => {
   if (child.isMesh) {
     child.castShadow = true;
     child.receiveShadow = true;
+    if (child.material) {
+      child.material.side = THREE.DoubleSide;
+    }
   }
 });
 breadboardGroup.add(breadboard);
@@ -280,6 +283,9 @@ led5mm.traverse((c: any) => {
   if (c.isMesh) {
     c.castShadow = true;
     c.receiveShadow = true;
+    if (c.material) {
+      c.material.side = THREE.DoubleSide;
+    }
   }
 });
 breadboardGroup.add(led5mm);
@@ -496,6 +502,11 @@ const unoGnd4 = unoBoard.position.clone().add(new THREE.Vector3(gnd4x, gnd4y, gn
 
 const potentiometer = buildPotentiometer();
 potentiometer.position.copy(bbCol21ePos);
+potentiometer.traverse((child: any) => {
+  if (child.isMesh && child.material) {
+    child.material.side = THREE.DoubleSide;
+  }
+});
 registerLiftablePart(potentiometer, 'potentiometer', '10 KΩ POTENTIOMETER', 'Drag the knob to turn it: the middle leg slides from 0 V to 5 V.', true, 0);
 lesson4Group.add(potentiometer);
 
