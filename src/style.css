@@ -513,12 +513,16 @@ body {
   color: #6b6356;
 }
 
-/* Lesson 2 Compact Technical Cards (same horizontal editorial style as Lesson 1) */
-.callout-card.l2-card {
+/* Lesson 2/3/4 Compact Technical Cards (same horizontal editorial style as Lesson 1) */
+.callout-card.l2-card,
+.callout-card.l3-card,
+.callout-card.l4-card {
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.callout-card.l2-card.l2-hidden {
+.callout-card.l2-card.l2-hidden,
+.callout-card.l3-card.l2-hidden,
+.callout-card.l4-card.l2-hidden {
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);

@@ -57,6 +57,32 @@ export function setLEDState(ledGroup: THREE.Group, isOn: boolean, intensity = 2.
   }
   if (light.glow) {
     light.glow.visible = isOn;
+    if (light.glow.material && light.glow.userData?.baseOpacity !== undefined) {
+      light.glow.material.opacity = light.glow.userData.baseOpacity;
+    }
+    light.glow.scale.setScalar(1);
+  }
+}
+
+/**
+ * Smoothly dims an LED from 0.0 (off) to 1.0 (full brightness) for PWM output.
+ */
+export function setLEDBrightness(ledGroup: THREE.Group, level01: number, maxIntensity = 2.2): void {
+  const level = Math.max(0, Math.min(1, level01));
+  const light = (ledGroup as any).userData?.light;
+  if (!light) return;
+  if (light.lens) {
+    light.lens.emissiveIntensity = 0.05 + level * (maxIntensity - 0.05);
+  }
+  if (light.glow) {
+    light.glow.visible = level > 0.015;
+    if (light.glow.material) {
+      if (light.glow.userData.baseOpacity === undefined) {
+        light.glow.userData.baseOpacity = light.glow.material.opacity ?? 0.65;
+      }
+      light.glow.material.opacity = light.glow.userData.baseOpacity * level;
+    }
+    light.glow.scale.setScalar(0.55 + 0.45 * level);
   }
 }
 

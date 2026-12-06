@@ -33,6 +33,20 @@ Switching to **2. Blink an LED** triggers a choreographed build-in animation—g
 
 ---
 
+### Lesson 3: Push a Button (Digital Input & Pull-Down)
+**3. Push a Button** models a 12 mm tactile SPST push button straddling the breadboard's center trench, wired to `5V`, `D2` (`INPUT`), and a `10 kΩ` pull-down resistor to `GND`, driving the `D13` LED.
+- **Hold & Toggle Logic:** Switch between **Hold** (LED lit while pressed) and **Toggle** (each press flips the LED) in the Push Button Inspector.
+- **Interactive 3D Press & Current Flow:** Click and hold the 3D red dome cap to animate the switch, update the live `5V → Switch → D2 → 10 kΩ → GND` schematic, and stream `D2 -> HIGH` / `LOW` to the Serial Monitor.
+
+---
+
+### Lesson 4: Turn a Knob (Analog Input & PWM Dimming)
+**4. Turn a Knob** introduces a 10 kΩ rotary potentiometer (`5V`, `A0` wiper, `GND` on the `POWER` header) and smooth PWM LED dimming from `~D9 (PWM)`.
+- **3D Knob Dragging & Inspector Slider:** Drag directly on the 3D potentiometer knob or use the `0–1023` **Knob Position** slider to rotate the knob, scale LED brightness (`analogWrite(LED, value / 4)`), and update the live `A0` voltage (`0.00–5.00 V`), `PWM %` pill, and `768 → 192` readout.
+- **Live Schematic & Current Flow:** Displays `5V → 10 kΩ Pot → A0` and `~D9 (PWM) → 220 Ω → LED → GND` with animated current pulses across all 5 wires.
+
+---
+
 ### Interactive Schematic & Live Code Execution
 Toggling **Schematic (C)** opens a live circuit diagram synchronized with the **Try It Yourself** C++ editor and **Serial Monitor**, displaying real-time `HIGH` / `LOW` pin states, animated wire current flow, and LED illumination.
 
@@ -104,10 +118,20 @@ dilum/
     |-- kit.js                   Procedural geometries, materials, and OutlinePass renderer
     |-- kit.d.ts                 TypeScript declarations for procedural kit modules
     |-- style.css                Editorial parchment theme, callouts, schematic, and serial monitor styles
+    |-- lessons/                 Modular per-lesson sidebar content and callout layouts
+    |   |-- types.ts             Shared lesson and callout configuration types
+    |   |-- index.ts             Unified barrel exports for all lessons
+    |   |-- lesson1/             Lesson 1: Meet the Board
+    |   |-- lesson2/             Lesson 2: Blink an LED
+    |   |-- lesson3/             Lesson 3: Push a Button
+    |   \-- lesson4/             Lesson 4: Turn a Knob
     \-- assets/                  Modular reusable 3D hardware asset builders
         |-- uno.ts               Arduino Uno Rev3 board assembly and anchors
         |-- breadboard.ts        30-column solderless breadboard with power rails
-        |-- components.ts        5 mm LEDs, resistors, and discrete parts
+        |-- led.ts               5 mm LED builder and smooth PWM brightness control
+        |-- resistor.ts          Axial resistor with color-band generation
+        |-- button.ts            12 mm tactile SPST push button with depressable dome cap
+        |-- potentiometer.ts     10 kΩ rotary potentiometer with rotatable knob
         |-- wires.ts             Catmull-Rom arched Dupont wires and current flow shader/controller
         \-- index.ts             Unified barrel exports for all 3D assets
 ```
