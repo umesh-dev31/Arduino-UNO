@@ -2103,6 +2103,8 @@ function triggerArduinoReset() {
 let pointerDownPos = { x: 0, y: 0 };
 let pointerDownTime = 0;
 
+container.addEventListener('contextmenu', (e) => e.preventDefault());
+
 container.addEventListener('pointerdown', (e) => {
   const targetEl = e.target as HTMLElement | null;
   if (targetEl && targetEl.closest('#inspector-card, #schematic-card, .camera-toolbar, .callout-card, .tag, .minimap-card')) {
@@ -2130,8 +2132,9 @@ container.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  if (e.button === 2 || e.altKey) {
+  if (e.button === 2 || e.button === 1 || e.altKey || e.shiftKey) {
     isPanning = true;
+    container.style.cursor = 'grabbing';
   } else {
     isDragging = true;
   }
@@ -2146,9 +2149,14 @@ window.addEventListener('pointermove', (e) => {
   prevPointer = { x: e.clientX, y: e.clientY };
 
   if (isPanning) {
-    const panFactor = 0.15 / cameraView.zoom;
-    cameraView.target.x -= dx * panFactor;
-    cameraView.target.z += dy * panFactor;
+    const panFactor = 0.16 / cameraView.zoom;
+    const forward = new THREE.Vector3();
+    camera.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() > 1e-6) forward.normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+    cameraView.target.addScaledVector(right, -dx * panFactor);
+    cameraView.target.addScaledVector(forward, dy * panFactor);
     updateCamera();
     return;
   }
@@ -2737,10 +2745,17 @@ document.getElementById('lesson-btn-4')?.addEventListener('click', () => {
   isPushButtonDown = false;
   if (wireD2Flow) wireD2Flow.setActive(false);
   setPotentiometerValue(potValue);
-  camTargetAim.set(16, 2, 0);
-  camTargetDist = 112;
-  camTargetYaw = 0.72;
-  camTargetPitch = 0.62;
+  gridMat.uniforms.center.value.set(38, -24);
+  gridMat.uniforms.inner.value = 65.0;
+  gridMat.uniforms.outer.value = 185.0;
+  shadowLight.target.position.set(38, 0, -24);
+  const p = cameraPresets.workbench;
+  animateCameraTo({
+    target: p.target,
+    zoom: getPresetZoom('workbench'),
+    azimuth: p.azimuth,
+    elevation: p.elevation
+  }, 750);
   const bEl = document.getElementById('badge-breadboard');
   if (bEl) bEl.style.display = 'flex';
   const mBb = document.getElementById('minimap-bb');

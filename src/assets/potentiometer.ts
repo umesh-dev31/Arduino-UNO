@@ -78,3 +78,4 @@ export function setPotentiometerAngle(group: THREE.Group, value: number) {
   const t = Math.max(0, Math.min(1, value / 1023));
   knob.rotation.y = (0.5 - t) * (Math.PI * 1.5);
 }
+
