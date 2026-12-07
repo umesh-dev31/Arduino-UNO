@@ -17,6 +17,7 @@ import {
   attachWireCurrentFlow,
   OutlinePass
 } from './assets';
+import { sound } from './audio';
 import {
   lesson1CalloutConfigs,
   buildLesson2CalloutCards,
@@ -25,7 +26,8 @@ import {
   lesson4Sidebar,
   buildLesson4CalloutCards,
   type BoardCallout,
-  type CircuitCalloutConfig
+  type CircuitCalloutConfig,
+  type LessonId
 } from './lessons';
 
 // DOM Elements
@@ -822,7 +824,7 @@ function syncSpecsForLesson2() {
   `;
 }
 
-function syncSidebarForLesson(lesson: 1 | 2 | 3) {
+function syncSidebarForLesson(lesson: LessonId) {
   if (basicsRatioEl) basicsRatioEl.textContent = `${lesson}/16`;
   if (basicsFillEl) basicsFillEl.style.width = `${(lesson / 16) * 100}%`;
 
@@ -1581,15 +1583,17 @@ function updateCallouts() {
 
       if (tagEl) {
         const isLeftTag = card.anchor === 'l2-gnd' || card.anchor === 'l3-d2' || card.anchor === 'l4-a0';
-        const tagOffsetX = isLeftTag ? -76 : 20;
-        const tagOffsetY = card.anchor.includes('led') || card.anchor.includes('pot') || card.anchor.includes('btn') ? -28 : -16;
+        const tagOffsetX = card.anchor === 'l4-led' ? -12 : (isLeftTag ? -76 : 20);
+        const tagOffsetY = card.anchor === 'l4-led'
+          ? -44
+          : (card.anchor.includes('led') || card.anchor.includes('pot') || card.anchor.includes('btn') ? -28 : -16);
         tagEl.style.transform = `translate(${Math.round(pt.x + tagOffsetX)}px, ${Math.round(pt.y + tagOffsetY)}px)`;
       }
 
       if (card.anchor === 'l4-pot') {
         const readoutEl = document.getElementById('tag-l4-readout');
         if (readoutEl) {
-          readoutEl.style.transform = `translate(${Math.round(pt.x - 34)}px, ${Math.round(pt.y - 48)}px)`;
+          readoutEl.style.transform = `translate(${Math.round(pt.x - 36)}px, ${Math.round(pt.y - 74)}px)`;
           const span = readoutEl.querySelector('span');
           if (span) span.textContent = `${potValue} → ${Math.floor(potValue / 4)}`;
         }
@@ -1671,23 +1675,35 @@ function updateCallouts() {
     }
   }
 
-  // Dynamic Inspector Leader Line to Selected Part (shared across Lesson 1 & Lesson 2)
+  // Dynamic Inspector Leader Line to Selected Part (shared across all lessons)
   if (selectedPart && inspectorCard && inspectorCard.classList.contains('is-on')) {
     const pt = projectPoint(selectedPart);
-    inspectorCard.style.left = '16px';
-    inspectorCard.style.right = 'auto';
-    inspectorCard.style.top = '16px';
+    const schematicIsOpen = !!(schematicCard && schematicCard.classList.contains('is-on'));
+    if (schematicIsOpen) {
+      inspectorCard.style.left = 'auto';
+      inspectorCard.style.right = '16px';
+      inspectorCard.style.top = '16px';
+    } else {
+      inspectorCard.style.left = '16px';
+      inspectorCard.style.right = 'auto';
+      inspectorCard.style.top = '16px';
+    }
 
     const cardRect = inspectorCard.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
+    const cardLeft = cardRect.left - containerRect.left;
     const cardRight = cardRect.right - containerRect.left;
     const cardY = cardRect.top - containerRect.top + cardRect.height / 2;
-    const exitX = cardRect.left - containerRect.left + 50;
+    const exitX = schematicIsOpen ? cardRight - 50 : cardLeft + 50;
     const exitY = cardRect.bottom - containerRect.top;
 
-    const pathD = (pt.y > exitY + 8 && pt.x < cardRight + 30)
-      ? `M ${exitX} ${exitY} L ${exitX} ${Math.min(pt.y - 4, exitY + 22)} L ${pt.x} ${pt.y}`
-      : `M ${cardRight} ${cardY} L ${cardRight + 22} ${cardY} L ${pt.x} ${pt.y}`;
+    const pathD = schematicIsOpen
+      ? ((pt.y > exitY + 8 && pt.x > cardLeft - 30)
+          ? `M ${exitX} ${exitY} L ${exitX} ${Math.min(pt.y - 4, exitY + 22)} L ${pt.x} ${pt.y}`
+          : `M ${cardLeft} ${cardY} L ${cardLeft - 22} ${cardY} L ${pt.x} ${pt.y}`)
+      : ((pt.y > exitY + 8 && pt.x < cardRight + 30)
+          ? `M ${exitX} ${exitY} L ${exitX} ${Math.min(pt.y - 4, exitY + 22)} L ${pt.x} ${pt.y}`
+          : `M ${cardRight} ${cardY} L ${cardRight + 22} ${cardY} L ${pt.x} ${pt.y}`);
 
     svgContent += `
       <g class="insp-leader is-on">
