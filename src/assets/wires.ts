@@ -116,39 +116,36 @@ export function attachWireCurrentFlow(
   const speed = options.speed ?? 2.2;
   const repeat = options.repeat ?? 10;
 
-  const texture = createWireFlowTexture(baseColor, pulseColor);
-  texture.repeat.set(repeat, 1);
+  const flowTexture = createWireFlowTexture(baseColor, pulseColor);
+  flowTexture.repeat.set(repeat, 1);
 
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    map: texture,
-    roughness: 0.42,
-    metalness: 0.08
-  });
+  const solidTexture = createWireFlowTexture(baseColor, baseColor);
+  solidTexture.repeat.set(repeat, 1);
+
+  const origMat = tube.material as THREE.MeshStandardMaterial;
+  const mat = origMat && typeof origMat.clone === 'function'
+    ? origMat.clone()
+    : new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.08 });
+  mat.color.setHex(0xffffff);
+  mat.map = flowTexture;
+  mat.needsUpdate = true;
   tube.material = mat;
 
   let isFlowing = true;
   let prevTime = performance.now() * 0.001;
 
   const controller: WireFlowController = {
-    texture,
+    texture: flowTexture,
     speed,
     setFlowing(active: boolean) {
       isFlowing = active;
-      if (active) {
-        mat.map = texture;
-        mat.color.setHex(0xffffff);
-      } else {
-        mat.map = null;
-        mat.color.set(baseColor);
-      }
-      mat.needsUpdate = true;
+      mat.map = active ? flowTexture : solidTexture;
     },
     update(timeSeconds: number) {
       const dt = Math.min(0.1, Math.max(0, timeSeconds - prevTime));
       prevTime = timeSeconds;
       if (isFlowing) {
-        texture.offset.x -= dt * speed;
+        flowTexture.offset.x -= dt * speed;
       }
     },
     getPath(): THREE.Curve<THREE.Vector3> | null {
