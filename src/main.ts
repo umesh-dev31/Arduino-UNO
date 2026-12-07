@@ -11,6 +11,8 @@ import {
   buildPushButton,
   buildPotentiometer,
   setPotentiometerAngle,
+  buildRgbLed,
+  setRgbLedColor,
   setLEDState,
   setLEDBrightness,
   setLEDColor,
@@ -25,6 +27,8 @@ import {
   buildLesson3CalloutCards,
   lesson4Sidebar,
   buildLesson4CalloutCards,
+  lesson5Sidebar,
+  buildLesson5CalloutCards,
   type BoardCallout,
   type CircuitCalloutConfig,
   type LessonId
@@ -486,8 +490,8 @@ const wireD2Flow = attachWireCurrentFlow(wireD2, {
 });
 wireD2Flow.setFlowing(false);
 
-let activeLesson: 1 | 2 | 3 | 4 = 1;
-let lessonAttachAnim: { lesson: 3 | 4; startTime: number } | null = null;
+let activeLesson: LessonId = 1;
+let lessonAttachAnim: { lesson: 3 | 4 | 5; startTime: number } | null = null;
 let isPushButtonDown = false;
 let buttonLogicMode: 'hold' | 'toggle' = 'hold';
 let toggleLedOn = false;
@@ -602,6 +606,94 @@ function setPotentiometerValue(val: number) {
   wirePot5VFlow.setFlowing(showCurrentFlow && activeLesson === 4);
   wirePotGndFlow.setFlowing(showCurrentFlow && activeLesson === 4);
   wirePotA0Flow.setFlowing(showCurrentFlow && activeLesson === 4 && potValue > 10);
+}
+
+// Lesson 5 Hardware: Common-Cathode RGB LED + 3x 220 Ω Resistors + ~D9/~D10/~D11 + GND
+const lesson5Group = new THREE.Group();
+lesson5Group.visible = false;
+breadboardGroup.add(lesson5Group);
+
+const bbCol16_5d = breadboard.position.clone().add(getBreadboardPin(16.5, 'd', 30));
+const bbCol11a = breadboard.position.clone().add(getBreadboardPin(11, 'a', 30));
+const bbCol13b = breadboard.position.clone().add(getBreadboardPin(13, 'b', 30));
+const bbCol16a = breadboard.position.clone().add(getBreadboardPin(16, 'a', 30));
+const bbCol18_5b = breadboard.position.clone().add(getBreadboardPin(18.5, 'b', 30));
+const bbCol19_5c = breadboard.position.clone().add(getBreadboardPin(19.5, 'c', 30));
+const bbCol20a_rgb = breadboard.position.clone().add(getBreadboardPin(20, 'a', 30));
+const bbCol21a_rgb = breadboard.position.clone().add(getBreadboardPin(21, 'a', 30));
+
+const [d10x, d10y, d10z] = getUnoPin('D10');
+const unoD10Pos = unoBoard.position.clone().add(new THREE.Vector3(d10x, d10y, d10z));
+const [d11x, d11y, d11z] = getUnoPin('D11');
+const unoD11Pos = unoBoard.position.clone().add(new THREE.Vector3(d11x, d11y, d11z));
+const [gnd5x, gnd5y, gnd5z] = getUnoPin('GND');
+const unoGnd5Pos = unoBoard.position.clone().add(new THREE.Vector3(gnd5x, gnd5y, gnd5z));
+
+const rgbLed = buildRgbLed();
+rgbLed.position.copy(bbCol16_5d);
+registerLiftablePart(rgbLed, 'rgbLed', 'RGB LED', 'Three LEDs — red, green and blue — under one lens, sharing the long ground leg.', true);
+lesson5Group.add(rgbLed);
+
+const resRgbRed = buildResistor(220);
+resRgbRed.position.copy(bbCol13b);
+registerLiftablePart(resRgbRed, 'resRgbRed', '3 RESISTORS (220 Ω)', '220 Ω on each colour channel keeps the LED current safe.', true);
+lesson5Group.add(resRgbRed);
+
+const resRgbGreen = buildResistor(220);
+resRgbGreen.position.copy(bbCol18_5b);
+lesson5Group.add(resRgbGreen);
+
+const resRgbBlue = buildResistor(220);
+resRgbBlue.position.copy(bbCol19_5c);
+lesson5Group.add(resRgbBlue);
+
+const wireRgbRed = buildWire(unoD9Pos, bbCol11a, '#d64a3a', { arch: 24 });
+registerLiftablePart(wireRgbRed, 'wireRgbRed', 'PIN ~9 (RED PWM)', 'Controls red channel brightness (0–255).', true);
+lesson5Group.add(wireRgbRed);
+const wireRgbRedFlow = attachWireCurrentFlow(wireRgbRed, { baseColor: '#d64a3a', pulseColor: '#ff9b8c', speed: 1.7, repeat: 10 });
+wireRgbRedFlow.setFlowing(false);
+
+const wireRgbGreen = buildWire(unoD10Pos, bbCol20a_rgb, '#2d8a4e', { arch: 26 });
+registerLiftablePart(wireRgbGreen, 'wireRgbGreen', 'PIN ~10 (GREEN PWM)', 'Controls green channel brightness (0–255).', true);
+lesson5Group.add(wireRgbGreen);
+const wireRgbGreenFlow = attachWireCurrentFlow(wireRgbGreen, { baseColor: '#2d8a4e', pulseColor: '#6ee7b7', speed: 1.7, repeat: 10 });
+wireRgbGreenFlow.setFlowing(false);
+
+const wireRgbBlue = buildWire(unoD11Pos, bbCol21a_rgb, '#3d6fc4', { arch: 28 });
+registerLiftablePart(wireRgbBlue, 'wireRgbBlue', 'PIN ~11 (BLUE PWM)', 'Controls blue channel brightness (0–255).', true);
+lesson5Group.add(wireRgbBlue);
+const wireRgbBlueFlow = attachWireCurrentFlow(wireRgbBlue, { baseColor: '#3d6fc4', pulseColor: '#93c5fd', speed: 1.7, repeat: 10 });
+wireRgbBlueFlow.setFlowing(false);
+
+const wireRgbGnd = buildWire(unoGnd5Pos, bbCol16a, '#262a33', { arch: 30 });
+registerLiftablePart(wireRgbGnd, 'wireRgbGnd', 'COMMON CATHODE (GND)', 'Shared ground return for all three colours.', true);
+lesson5Group.add(wireRgbGnd);
+const wireRgbGndFlow = attachWireCurrentFlow(wireRgbGnd, { baseColor: '#262a33', pulseColor: '#7dd3fc', speed: -1.7, repeat: 10 });
+wireRgbGndFlow.setFlowing(false);
+
+let rgbColor = { r: 224, g: 94, b: 235 };
+
+function setRgbMixedColor(r: number, g: number, b: number) {
+  rgbColor = {
+    r: Math.max(0, Math.min(255, Math.round(r))),
+    g: Math.max(0, Math.min(255, Math.round(g))),
+    b: Math.max(0, Math.min(255, Math.round(b)))
+  };
+  if (activeLesson === 5) {
+    setRgbLedColor(rgbLed, rgbColor.r, rgbColor.g, rgbColor.b, isRunning);
+    const rEl = document.getElementById('schematic-l5-r-state');
+    const gEl = document.getElementById('schematic-l5-g-state');
+    const bEl = document.getElementById('schematic-l5-b-state');
+    if (rEl) rEl.textContent = `${Math.round((rgbColor.r / 255) * 100)}%`;
+    if (gEl) gEl.textContent = `${Math.round((rgbColor.g / 255) * 100)}%`;
+    if (bEl) bEl.textContent = `${Math.round((rgbColor.b / 255) * 100)}%`;
+    const dot = document.getElementById('schematic-l5-rgb-dot');
+    if (dot) dot.setAttribute('fill', isRunning ? `rgb(${rgbColor.r},${rgbColor.g},${rgbColor.b})` : '#d6d0c4');
+    wireRgbRedFlow.setFlowing(showCurrentFlow && isRunning && rgbColor.r > 4);
+    wireRgbGreenFlow.setFlowing(showCurrentFlow && isRunning && rgbColor.g > 4);
+    wireRgbBlueFlow.setFlowing(showCurrentFlow && isRunning && rgbColor.b > 4);
+    wireRgbGndFlow.setFlowing(showCurrentFlow && isRunning && (rgbColor.r > 4 || rgbColor.g > 4 || rgbColor.b > 4));
+  }
 }
 setPotentiometerAngle(potentiometer, potValue);
 
@@ -925,8 +1017,8 @@ function syncSidebarForLesson(lesson: LessonId) {
 <span class="ln">11</span>   <span class="fn">delay</span>(<span class="num code-delay-val${offDurationMs !== 1000 ? ' is-edited' : ''}" id="code-off-ms">${offDurationMs}</span>);
 <span class="ln">12</span> }`;
     }
-  } else if (lesson === 3 || lesson === 4) {
-    const content = lesson === 3 ? lesson3Sidebar : lesson4Sidebar;
+  } else if (lesson === 3 || lesson === 4 || lesson === 5) {
+    const content = lesson === 5 ? lesson5Sidebar : (lesson === 3 ? lesson3Sidebar : lesson4Sidebar);
     if (overviewInfoCard) overviewInfoCard.innerHTML = content.overviewHtml;
     if (pinoutInfoCard) pinoutInfoCard.innerHTML = content.pinoutHtml;
     if (exampleInfoCard) exampleInfoCard.innerHTML = content.exampleHtml;
@@ -1009,6 +1101,93 @@ inspRun?.addEventListener('click', () => {
 function renderInspectorRowsForKey(key: string | null) {
   if (!inspRows) return;
   inspRows.innerHTML = '';
+
+  if (key === 'rgbLed') {
+    if (inspDesc) inspDesc.textContent = 'Three LEDs — red, green and blue — under one lens, sharing the long ground leg.';
+    syncInspRunButton();
+
+    const rgbPresets = [
+      { name: 'Violet', r: 224, g: 94, b: 235 },
+      { name: 'Pink', r: 244, g: 63, b: 138 },
+      { name: 'Orange', r: 249, g: 115, b: 22 },
+      { name: 'Yellow', r: 250, g: 204, b: 21 },
+      { name: 'Mint', r: 16, g: 185, b: 129 },
+      { name: 'White', r: 255, g: 255, b: 255 }
+    ];
+    const presetBlock = document.createElement('div');
+    presetBlock.className = 'insp-control-block';
+    presetBlock.innerHTML = `
+      <div class="insp-control-head">
+        <span class="insp-control-label">PRESETS</span>
+        <span class="insp-control-val" id="rgb-preset-name">Custom</span>
+      </div>
+      <div class="insp-swatches">
+        ${rgbPresets.map((p, i) => `<button type="button" class="insp-swatch" data-rgb-idx="${i}" title="${p.name}" style="background:rgb(${p.r},${p.g},${p.b});--swatch:rgb(${p.r},${p.g},${p.b});"></button>`).join('')}
+      </div>
+    `;
+    inspRows.appendChild(presetBlock);
+
+    const channels = [
+      { id: 'r', label: 'RED', color: '#d64a3a', val: rgbColor.r },
+      { id: 'g', label: 'GREEN', color: '#22c55e', val: rgbColor.g },
+      { id: 'b', label: 'BLUE', color: '#3b82f6', val: rgbColor.b }
+    ];
+    const sliderEls: Record<string, { input: HTMLInputElement; valSpan: HTMLElement; color: string }> = {};
+    const updateTrack = (el: HTMLInputElement, val: number, color: string) => {
+      const pct = (val / 255) * 100;
+      el.style.background = `linear-gradient(to right, ${color} 0%, ${color} ${pct}%, #e2dac9 ${pct}%, #e2dac9 100%)`;
+    };
+    for (const ch of channels) {
+      const blk = document.createElement('div');
+      blk.className = 'insp-control-block';
+      blk.innerHTML = `
+        <div class="insp-control-head">
+          <span class="insp-control-label">${ch.label}</span>
+          <span class="insp-control-val" id="rgb-val-${ch.id}">${ch.val}</span>
+        </div>
+        <input type="range" id="rgb-slider-${ch.id}" class="insp-slider insp-slider-${ch.id}" min="0" max="255" step="1" value="${ch.val}" />
+      `;
+      inspRows.appendChild(blk);
+      const inputEl = blk.querySelector(`#rgb-slider-${ch.id}`) as HTMLInputElement;
+      const valSpanEl = blk.querySelector(`#rgb-val-${ch.id}`) as HTMLElement;
+      updateTrack(inputEl, ch.val, ch.color);
+      sliderEls[ch.id] = { input: inputEl, valSpan: valSpanEl, color: ch.color };
+      inputEl.addEventListener('input', () => {
+        const next = {
+          r: Number(sliderEls.r.input.value),
+          g: Number(sliderEls.g.input.value),
+          b: Number(sliderEls.b.input.value)
+        };
+        const curVal = (next as any)[ch.id];
+        valSpanEl.textContent = String(curVal);
+        updateTrack(inputEl, curVal, ch.color);
+        if (!isRunning) btnRunSketch.click();
+        setRgbMixedColor(next.r, next.g, next.b);
+      });
+    }
+
+    presetBlock.querySelectorAll('.insp-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number((btn as HTMLElement).dataset.rgbIdx);
+        const p = rgbPresets[idx];
+        if (!p) return;
+        sliderEls.r.input.value = String(p.r);
+        sliderEls.g.input.value = String(p.g);
+        sliderEls.b.input.value = String(p.b);
+        sliderEls.r.valSpan.textContent = String(p.r);
+        sliderEls.g.valSpan.textContent = String(p.g);
+        sliderEls.b.valSpan.textContent = String(p.b);
+        updateTrack(sliderEls.r.input, p.r, sliderEls.r.color);
+        updateTrack(sliderEls.g.input, p.g, sliderEls.g.color);
+        updateTrack(sliderEls.b.input, p.b, sliderEls.b.color);
+        const nameEl = presetBlock.querySelector('#rgb-preset-name');
+        if (nameEl) nameEl.textContent = p.name;
+        if (!isRunning) btnRunSketch.click();
+        setRgbMixedColor(p.r, p.g, p.b);
+      });
+    });
+    return;
+  }
 
   if (key === 'potentiometer') {
     if (inspDesc) inspDesc.textContent = 'Drag the knob to turn it: the middle leg slides from 0 V to 5 V.';
@@ -1406,6 +1585,17 @@ const lesson4Cards: CircuitCalloutConfig[] = buildLesson4CalloutCards({
   a0: anchorL4A0
 });
 
+const anchorL5Pins = new THREE.Object3D();
+anchorL5Pins.position.copy(unoD10Pos);
+scene.add(anchorL5Pins);
+
+const lesson5Cards: CircuitCalloutConfig[] = buildLesson5CalloutCards({
+  gnd: anchorL2GND,
+  pins: anchorL5Pins,
+  rgb: rgbLed,
+  resistors: resRgbRed
+});
+
 function updateCallouts() {
   let svgContent = '';
   const w = container.clientWidth;
@@ -1416,14 +1606,16 @@ function updateCallouts() {
     // LESSON 1: MEET THE BOARD (Uno Callout Badges)
     // ==========================================
     // Hide Lesson 2/3/4 elements
-    for (const card of [...lesson2Cards, ...lesson3Cards, ...lesson4Cards]) {
+    for (const card of [...lesson2Cards, ...lesson3Cards, ...lesson4Cards, ...lesson5Cards]) {
       const el = document.getElementById(card.badgeId);
       if (el) el.style.display = 'none';
     }
     const l3Tags = document.getElementById('l3-tags-layer');
     const l4Tags = document.getElementById('l4-tags-layer');
+    const l5Tags = document.getElementById('l5-tags-layer');
     if (l3Tags) l3Tags.style.display = 'none';
     if (l4Tags) l4Tags.style.display = 'none';
+    if (l5Tags) l5Tags.style.display = 'none';
     const pD13 = document.getElementById('pill-wire-d13');
     const pGnd = document.getElementById('pill-wire-gnd');
     if (pD13) pD13.style.display = 'none';
@@ -1548,6 +1740,7 @@ function updateCallouts() {
     const l2TagsLayer = document.getElementById('l2-tags-layer');
     const l3TagsLayer = document.getElementById('l3-tags-layer');
     const l4TagsLayer = document.getElementById('l4-tags-layer');
+    const l5TagsLayer = document.getElementById('l5-tags-layer');
     if (tagsLayer) tagsLayer.style.display = 'none';
     if (l2TagsLayer) {
       l2TagsLayer.style.display = activeLesson === 2 ? 'block' : 'none';
@@ -1561,17 +1754,27 @@ function updateCallouts() {
       l4TagsLayer.style.display = activeLesson === 4 ? 'block' : 'none';
       l4TagsLayer.classList.toggle('is-free', activeLesson === 4 && !showL2Cards);
     }
+    if (l5TagsLayer) {
+      l5TagsLayer.style.display = activeLesson === 5 ? 'block' : 'none';
+      l5TagsLayer.classList.toggle('is-free', activeLesson === 5 && !showL2Cards);
+    }
     if (calloutsLayer) calloutsLayer.classList.toggle('is-free', !showL2Cards);
     calloutsSvg.classList.toggle('is-free', !showL2Cards);
 
     // Hide cards belonging to inactive lessons
-    for (const c of [...lesson2Cards, ...lesson3Cards, ...lesson4Cards]) {
+    for (const c of [...lesson2Cards, ...lesson3Cards, ...lesson4Cards, ...lesson5Cards]) {
       const el = document.getElementById(c.badgeId);
       if (el) el.style.display = 'none';
     }
 
     const activeCards =
-      activeLesson === 4 ? lesson4Cards : activeLesson === 3 ? lesson3Cards : lesson2Cards;
+      activeLesson === 5
+        ? lesson5Cards
+        : activeLesson === 4
+          ? lesson4Cards
+          : activeLesson === 3
+            ? lesson3Cards
+            : lesson2Cards;
 
     // Position and show active lesson cards with editorial leader lines
     for (const card of activeCards) {
@@ -1582,11 +1785,17 @@ function updateCallouts() {
       const pt = projectPoint(card.anchorObj);
 
       if (tagEl) {
-        const isLeftTag = card.anchor === 'l2-gnd' || card.anchor === 'l3-d2' || card.anchor === 'l4-a0';
-        const tagOffsetX = card.anchor === 'l4-led' ? -12 : (isLeftTag ? -76 : 20);
+        const isLeftTag = card.anchor === 'l2-gnd' || card.anchor === 'l3-d2' || card.anchor === 'l4-a0' || card.anchor === 'l5-gnd';
+        const tagOffsetX = card.anchor === 'l4-led'
+          ? -12
+          : card.anchor === 'l5-resistors'
+            ? -26
+            : (isLeftTag ? -76 : 20);
         const tagOffsetY = card.anchor === 'l4-led'
           ? -44
-          : (card.anchor.includes('led') || card.anchor.includes('pot') || card.anchor.includes('btn') ? -28 : -16);
+          : card.anchor === 'l5-resistors'
+            ? 18
+            : (card.anchor.includes('led') || card.anchor.includes('pot') || card.anchor.includes('btn') || card.anchor === 'l5-rgb' ? -28 : -16);
         tagEl.style.transform = `translate(${Math.round(pt.x + tagOffsetX)}px, ${Math.round(pt.y + tagOffsetY)}px)`;
       }
 
@@ -1643,7 +1852,7 @@ function updateCallouts() {
     const pD13 = document.getElementById('pill-wire-d13');
     if (pD13) {
       const wireAnchor = activeLesson === 4 ? anchorWireD9 : anchorWireD13;
-      if (showCurrentFlow && wireAnchor) {
+      if (showCurrentFlow && activeLesson !== 5 && wireAnchor) {
         pD13.style.display = 'flex';
         const ptD13 = projectPoint(wireAnchor);
         pD13.style.left = `${ptD13.x}px`;
@@ -1664,7 +1873,7 @@ function updateCallouts() {
 
     const pGnd = document.getElementById('pill-wire-gnd');
     if (pGnd) {
-      if (showCurrentFlow && anchorWireGnd) {
+      if (showCurrentFlow && activeLesson !== 5 && anchorWireGnd) {
         pGnd.style.display = 'flex';
         const ptGnd = projectPoint(anchorWireGnd);
         pGnd.style.left = `${ptGnd.x}px`;
@@ -1861,11 +2070,13 @@ function checkInteractiveHover(e: PointerEvent): boolean {
       }
     }
 
-    const interactiveTargets = lesson4Group.visible
-      ? [potentiometer, wirePot5V, wirePotA0, wirePotGnd, led5mm, resistor, wireD13, wireGnd, breadboard]
-      : lesson3Group.visible
-        ? [pushButton, pullDownResistor, wire5V, wireD2, led5mm, resistor, wireD13, wireGnd, breadboard]
-        : [led5mm, resistor, wireD13, wireGnd, breadboard];
+    const interactiveTargets = lesson5Group.visible
+      ? [rgbLed, resRgbRed, resRgbGreen, resRgbBlue, wireRgbRed, wireRgbGreen, wireRgbBlue, wireRgbGnd, breadboard]
+      : lesson4Group.visible
+        ? [potentiometer, wirePot5V, wirePotA0, wirePotGnd, wireD9, led5mm, resistor, wireGnd, breadboard]
+        : lesson3Group.visible
+          ? [pushButton, pullDownResistor, wire5V, wireD2, led5mm, resistor, wireD13, wireGnd, breadboard]
+          : [led5mm, resistor, wireD13, wireGnd, breadboard];
     let matchedObj: THREE.Object3D | null = null;
 
     for (const obj of interactiveTargets) {
@@ -1994,6 +2205,7 @@ function triggerArduinoReset() {
       setLedState(false);
   wireD9Flow.setFlowing(false);
   if (activeLesson === 4) setPotentiometerValue(potValue);
+  if (activeLesson === 5) setRgbMixedColor(rgbColor.r, rgbColor.g, rgbColor.b);
     }
   }, 750);
 }
@@ -2173,19 +2385,23 @@ function appendSerialLine(text: string) {
 function syncSchematicContent() {
   if (schematicSub) {
     schematicSub.textContent =
-      activeLesson === 4
-        ? 'TURN A KNOB'
-        : activeLesson === 3
-          ? 'PUSH A BUTTON'
-          : activeLesson === 2
-            ? 'BLINK AN LED'
-            : 'MEET THE BOARD';
+      activeLesson === 5
+        ? 'MIX COLOURS'
+        : activeLesson === 4
+          ? 'TURN A KNOB'
+          : activeLesson === 3
+            ? 'PUSH A BUTTON'
+            : activeLesson === 2
+              ? 'BLINK AN LED'
+              : 'MEET THE BOARD';
   }
   if (schematicSvgL1) schematicSvgL1.style.display = activeLesson === 1 ? 'block' : 'none';
   if (schematicSvgL2) schematicSvgL2.style.display = activeLesson === 2 ? 'block' : 'none';
   if (schematicSvgL3) schematicSvgL3.style.display = activeLesson === 3 ? 'block' : 'none';
   const schematicSvgL4 = document.getElementById('schematic-svg-l4');
   if (schematicSvgL4) schematicSvgL4.style.display = activeLesson === 4 ? 'block' : 'none';
+  const schematicSvgL5 = document.getElementById('schematic-svg-l5');
+  if (schematicSvgL5) schematicSvgL5.style.display = activeLesson === 5 ? 'block' : 'none';
 }
 
 function toggleSchematic(force?: boolean) {
@@ -2207,7 +2423,9 @@ let showCurrentFlow = true;
 function toggleCurrentFlow(force?: boolean) {
   showCurrentFlow = force !== undefined ? force : !showCurrentFlow;
   camCurrentFlowBtn?.classList.toggle('active-pill', showCurrentFlow);
-  if (activeLesson === 4) {
+  if (activeLesson === 5) {
+    setRgbMixedColor(rgbColor.r, rgbColor.g, rgbColor.b);
+  } else if (activeLesson === 4) {
     setPotentiometerValue(potValue);
   } else {
     wireD13Flow.setFlowing(showCurrentFlow && ledState);
@@ -2218,6 +2436,10 @@ function toggleCurrentFlow(force?: boolean) {
     wirePotGndFlow.setFlowing(false);
     wirePotA0Flow.setFlowing(false);
     wireD9Flow.setFlowing(false);
+    wireRgbRedFlow.setFlowing(false);
+    wireRgbGreenFlow.setFlowing(false);
+    wireRgbBlueFlow.setFlowing(false);
+    wireRgbGndFlow.setFlowing(false);
   }
   updateCallouts();
 }
@@ -2252,6 +2474,7 @@ document.getElementById('cam-zoom-out')?.addEventListener('click', () => {
   updateCamera();
 });
 document.getElementById('cam-reset')?.addEventListener('click', () => {
+  activePreset = activeLesson === 1 ? 'uno' : 'workbench';
   const preset = cameraPresets[activePreset];
   animateCameraTo({
     target: preset.target,
@@ -2294,6 +2517,17 @@ document.querySelectorAll('#l4-tags-layer .tag').forEach(tag => {
     else if (k === 'l4-led') selectPart(led5mm, 'led5mm');
     else if (k === 'l4-a0') selectPart(wirePotA0, 'wirePotA0');
     else if (k === 'l4-d9') selectPart(wireD13, 'wireD13');
+  });
+});
+
+document.querySelectorAll('#l5-tags-layer .tag').forEach(tag => {
+  tag.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const k = (tag as HTMLElement).dataset.l5Key;
+    if (k === 'l5-rgb') selectPart(rgbLed, 'rgbLed');
+    else if (k === 'l5-resistors') selectPart(resRgbRed, 'resRgbRed');
+    else if (k === 'l5-pins') selectPart(wireRgbGreen, 'wireRgbGreen');
+    else if (k === 'l5-gnd') selectPart(wireRgbGnd, 'wireRgbGnd');
   });
 });
 
@@ -2446,10 +2680,10 @@ function setLedState(state: boolean) {
 
 function startSketchLoop() {
   if (blinkInterval) clearTimeout(blinkInterval);
-  if (activeLesson === 3 || activeLesson === 4) return;
+  if (activeLesson === 3 || activeLesson === 4 || activeLesson === 5) return;
   const waitMs = ledState ? onDurationMs : offDurationMs;
   blinkInterval = window.setTimeout(() => {
-    if (!isRunning || activeLesson === 3 || activeLesson === 4) return;
+    if (!isRunning || activeLesson === 3 || activeLesson === 4 || activeLesson === 5) return;
     setLedState(!ledState);
     startSketchLoop();
   }, waitMs);
@@ -2466,6 +2700,7 @@ function stopSketch() {
   setLedState(false);
   wireD9Flow.setFlowing(false);
   if (activeLesson === 4) setPotentiometerValue(potValue);
+  if (activeLesson === 5) setRgbMixedColor(rgbColor.r, rgbColor.g, rgbColor.b);
   lineHigh?.classList.remove('line-highlight');
   lineLow?.classList.remove('line-highlight');
   syncInspRunButton();
@@ -2486,6 +2721,9 @@ btnRunSketch.addEventListener('click', () => {
     } else if (activeLesson === 4) {
       setPotentiometerValue(potValue);
       appendSerialLine(`POT = ${potValue} (PWM ${Math.floor(potValue / 4)})`);
+    } else if (activeLesson === 5) {
+      setRgbMixedColor(rgbColor.r, rgbColor.g, rgbColor.b);
+      appendSerialLine(`RGB = (${rgbColor.r}, ${rgbColor.g}, ${rgbColor.b})`);
     } else {
       setLedState(true);
       startSketchLoop();
@@ -2587,7 +2825,10 @@ lessonBtn1?.addEventListener('click', () => {
   if (mL3) mL3.style.display = 'none';
   const mL4 = document.getElementById('minimap-l4');
   if (mL4) mL4.style.display = 'none';
+  const mL5 = document.getElementById('minimap-l5');
+  if (mL5) mL5.style.display = 'none';
   lesson4Group.visible = false;
+  lesson5Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(1);
 });
@@ -2645,7 +2886,10 @@ lessonBtn2?.addEventListener('click', () => {
   if (mL3) mL3.style.display = 'none';
   const mL4 = document.getElementById('minimap-l4');
   if (mL4) mL4.style.display = 'none';
+  const mL5 = document.getElementById('minimap-l5');
+  if (mL5) mL5.style.display = 'none';
   lesson4Group.visible = false;
+  lesson5Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(2);
 });
@@ -2701,7 +2945,10 @@ lessonBtn3?.addEventListener('click', () => {
   if (mL3) mL3.style.display = 'block';
   const mL4 = document.getElementById('minimap-l4');
   if (mL4) mL4.style.display = 'none';
+  const mL5 = document.getElementById('minimap-l5');
+  if (mL5) mL5.style.display = 'none';
   lesson4Group.visible = false;
+  lesson5Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(3);
 });
@@ -2710,6 +2957,7 @@ document.getElementById('lesson-btn-4')?.addEventListener('click', () => {
   if (activeLesson === 4) return;
   if (isRunning) stopSketch();
   activeLesson = 4;
+  activePreset = 'workbench';
   document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('active'));
   document.getElementById('lesson-btn-4')?.classList.add('active');
   selectPart(null);
@@ -2758,8 +3006,72 @@ document.getElementById('lesson-btn-4')?.addEventListener('click', () => {
   if (mL3) mL3.style.display = 'none';
   const mL4 = document.getElementById('minimap-l4');
   if (mL4) mL4.style.display = 'block';
+  const mL5 = document.getElementById('minimap-l5');
+  if (mL5) mL5.style.display = 'none';
+  lesson5Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(4);
+});
+
+document.getElementById('lesson-btn-5')?.addEventListener('click', () => {
+  if (activeLesson === 5) return;
+  if (isRunning) stopSketch();
+  activeLesson = 5;
+  activePreset = 'workbench';
+  document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('lesson-btn-5')?.classList.add('active');
+  selectPart(null);
+  breadboardGroup.visible = true;
+  lesson3Group.visible = false;
+  lesson4Group.visible = false;
+  lesson5Group.visible = true;
+  resistor.visible = false;
+  led5mm.visible = false;
+  wireD13.visible = false;
+  wireGnd.visible = false;
+  isPushButtonDown = false;
+  if (blinkInterval) { clearTimeout(blinkInterval); blinkInterval = null; }
+  lesson2Anim = null;
+  lessonAttachAnim = { lesson: 5, startTime: performance.now() };
+  breadboard.position.set(88, 14, -50);
+  breadboard.scale.setScalar(0.86);
+  rgbLed.visible = false;
+  resRgbRed.visible = false;
+  resRgbGreen.visible = false;
+  resRgbBlue.visible = false;
+  wireRgbRed.visible = false;
+  wireRgbGreen.visible = false;
+  wireRgbBlue.visible = false;
+  wireRgbGnd.visible = false;
+  setWireDrawProgress(wireRgbRed, 0);
+  setWireDrawProgress(wireRgbGreen, 0);
+  setWireDrawProgress(wireRgbBlue, 0);
+  setWireDrawProgress(wireRgbGnd, 0);
+  document.querySelectorAll('.l5-card').forEach(c => c.classList.add('l2-hidden'));
+  setRgbMixedColor(rgbColor.r, rgbColor.g, rgbColor.b);
+  gridMat.uniforms.center.value.set(38, -24);
+  gridMat.uniforms.inner.value = 65.0;
+  gridMat.uniforms.outer.value = 185.0;
+  shadowLight.target.position.set(38, 0, -24);
+  const p = cameraPresets.workbench;
+  animateCameraTo({
+    target: p.target,
+    zoom: getPresetZoom('workbench'),
+    azimuth: p.azimuth,
+    elevation: p.elevation
+  }, 750);
+  const bEl = document.getElementById('badge-breadboard');
+  if (bEl) bEl.style.display = 'flex';
+  const mBb = document.getElementById('minimap-bb');
+  if (mBb) mBb.style.display = 'block';
+  const mL3 = document.getElementById('minimap-l3');
+  if (mL3) mL3.style.display = 'none';
+  const mL4 = document.getElementById('minimap-l4');
+  if (mL4) mL4.style.display = 'none';
+  const mL5 = document.getElementById('minimap-l5');
+  if (mL5) mL5.style.display = 'block';
+  syncSchematicContent();
+  syncSidebarForLesson(5);
 });
 
 // 13. Animation Render Loop
@@ -2915,6 +3227,51 @@ function animate() {
         setWireDrawProgress(wireD9, 1);
         lessonAttachAnim = null;
       }
+    } else if (lessonAttachAnim.lesson === 5) {
+      if (elapsed >= 220) {
+        resRgbRed.visible = true;
+        resRgbGreen.visible = true;
+        resRgbBlue.visible = true;
+        const t = easeOut((elapsed - 220) / 280);
+        const dy = THREE.MathUtils.lerp(16, 0, t);
+        resRgbRed.position.y = bbCol13b.y + dy;
+        resRgbGreen.position.y = bbCol18_5b.y + dy;
+        resRgbBlue.position.y = bbCol19_5c.y + dy;
+      }
+      if (elapsed >= 340) {
+        rgbLed.visible = true;
+        const t = easeOut((elapsed - 340) / 280);
+        rgbLed.position.y = bbCol16_5d.y + THREE.MathUtils.lerp(20, 0, t);
+      }
+      if (elapsed >= 500) {
+        wireRgbRed.visible = true;
+        wireRgbGreen.visible = true;
+        wireRgbBlue.visible = true;
+        const wT = easeOut((elapsed - 500) / 340);
+        setWireDrawProgress(wireRgbRed, wT);
+        setWireDrawProgress(wireRgbGreen, wT);
+        setWireDrawProgress(wireRgbBlue, wT);
+      }
+      if (elapsed >= 640) {
+        wireRgbGnd.visible = true;
+        setWireDrawProgress(wireRgbGnd, easeOut((elapsed - 640) / 340));
+      }
+      if (elapsed >= 720) {
+        document.querySelectorAll('.l5-card').forEach(c => c.classList.remove('l2-hidden'));
+      }
+      if (elapsed >= 990) {
+        breadboard.position.set(88, -4.0, -50);
+        breadboard.scale.setScalar(1.0);
+        resRgbRed.position.y = bbCol13b.y;
+        resRgbGreen.position.y = bbCol18_5b.y;
+        resRgbBlue.position.y = bbCol19_5c.y;
+        rgbLed.position.y = bbCol16_5d.y;
+        setWireDrawProgress(wireRgbRed, 1);
+        setWireDrawProgress(wireRgbGreen, 1);
+        setWireDrawProgress(wireRgbBlue, 1);
+        setWireDrawProgress(wireRgbGnd, 1);
+        lessonAttachAnim = null;
+      }
     }
   }
 
@@ -2978,7 +3335,7 @@ function animate() {
   // Smooth mechanical spring lift for hovered/selected Uno & breadboard components (+4.5 mm)
   liftableParts.forEach(part => {
     if ((lesson2Anim || lessonAttachAnim) && workbenchLiftables.has(part)) return;
-    if (lessonAttachAnim && (part === pushButton || part === pullDownResistor || part === potentiometer || part === wire5V || part === wireD2 || part === wirePot5V || part === wirePotA0 || part === wirePotGnd || part === wireD9)) return;
+    if (lessonAttachAnim && (part === pushButton || part === pullDownResistor || part === potentiometer || part === rgbLed || part === resRgbRed || part === wire5V || part === wireD2 || part === wirePot5V || part === wirePotA0 || part === wirePotGnd || part === wireD9 || part === wireRgbRed || part === wireRgbGreen || part === wireRgbBlue || part === wireRgbGnd)) return;
     if (resistorSwapAnim && part === resistor) return;
     const cur = part.userData.currentLift || 0;
     const target = (part === selectedPart) ? (part.userData.liftAmount ?? 4.5) : (part.userData.targetLift || 0);
@@ -3019,6 +3376,12 @@ function animate() {
       if (isRunning && potValue > 10) {
         wireGndFlow.update(time);
       }
+    }
+    if (lesson5Group.visible) {
+      wireRgbRedFlow.update(time);
+      wireRgbGreenFlow.update(time);
+      wireRgbBlueFlow.update(time);
+      wireRgbGndFlow.update(time);
     }
   }
 
@@ -3134,7 +3497,10 @@ if (testLesson === '2') {
   if (mL3) mL3.style.display = 'none';
   const mL4 = document.getElementById('minimap-l4');
   if (mL4) mL4.style.display = 'none';
+  const mL5 = document.getElementById('minimap-l5');
+  if (mL5) mL5.style.display = 'none';
   lesson4Group.visible = false;
+  lesson5Group.visible = false;
   syncSchematicContent();
   syncSidebarForLesson(2);
 }

@@ -3,3 +3,4 @@ export { lesson1CalloutConfigs } from './lesson1';
 export { buildLesson2CalloutCards } from './lesson2';
 export { lesson3Sidebar, buildLesson3CalloutCards } from './lesson3';
 export { lesson4Sidebar, buildLesson4CalloutCards } from './lesson4';
+export { lesson5Sidebar, buildLesson5CalloutCards } from './lesson5';

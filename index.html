@@ -478,6 +478,59 @@
                 <span class="callout-card-desc">Dims the LED with fast<br />pulses.</span>
               </div>
             </div>
+
+            <!-- Lesson 5 Callout Cards -->
+            <div class="callout-card l5-card" id="card-l5-gnd" style="display: none;">
+              <div class="callout-card-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.1" fill="none">
+                  <line x1="12" y1="3" x2="12" y2="12"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <line x1="8" y1="16" x2="16" y2="16"></line>
+                  <line x1="10" y1="20" x2="14" y2="20"></line>
+                </svg>
+              </div>
+              <div class="callout-card-content">
+                <strong class="callout-card-title">GND</strong>
+                <span class="callout-card-desc">The longest leg is the<br />shared ground.</span>
+              </div>
+            </div>
+            <div class="callout-card l5-card" id="card-l5-pins" style="display: none;">
+              <div class="callout-card-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.1" fill="none">
+                  <path d="M2 16h4V8h4v8h4V8h4v8h4"></path>
+                </svg>
+              </div>
+              <div class="callout-card-content">
+                <strong class="callout-card-title">PINS ~9 ~10 ~11</strong>
+                <span class="callout-card-desc">One PWM pin for each<br />colour.</span>
+              </div>
+            </div>
+            <div class="callout-card l5-card" id="card-l5-rgb" style="display: none;">
+              <div class="callout-card-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.1" fill="none">
+                  <circle cx="12" cy="9" r="5"></circle>
+                  <circle cx="9" cy="14" r="5"></circle>
+                  <circle cx="15" cy="14" r="5"></circle>
+                </svg>
+              </div>
+              <div class="callout-card-content">
+                <strong class="callout-card-title">RGB LED</strong>
+                <span class="callout-card-desc">Three colours in one<br />lens — click it to mix.</span>
+              </div>
+            </div>
+            <div class="callout-card l5-card" id="card-l5-resistors" style="display: none;">
+              <div class="callout-card-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.1" fill="none">
+                  <line x1="2" y1="12" x2="6" y2="12"></line>
+                  <polyline points="6,12 8,7 11,17 14,7 17,17 19,12"></polyline>
+                  <line x1="19" y1="12" x2="22" y2="12"></line>
+                </svg>
+              </div>
+              <div class="callout-card-content">
+                <strong class="callout-card-title">3 RESISTORS</strong>
+                <span class="callout-card-desc">220 Ω on each colour<br />keeps the current safe.</span>
+              </div>
+            </div>
           </div>
 
           <!-- Compact Floating Tags (Active when board is rotated or zoomed) -->
@@ -514,6 +567,14 @@
             <button class="tag" data-l4-key="l4-a0" id="tag-l4-a0"><span>PIN A0</span></button>
             <button class="tag" data-l4-key="l4-d9" id="tag-l4-d9"><span>PIN ~9 (PWM)</span></button>
             <div class="tag" id="tag-l4-readout" style="background:#18213d;color:#fdf8ef;border-color:#18213d;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;pointer-events:none;"><span>768 → 192</span></div>
+          </div>
+
+          <!-- Lesson 5 Compact Floating Tags -->
+          <div class="tags" id="l5-tags-layer" style="display: none;">
+            <button class="tag" data-l5-key="l5-gnd" id="tag-l5-gnd"><span>GND</span></button>
+            <button class="tag" data-l5-key="l5-pins" id="tag-l5-pins"><span>PINS ~9 ~10 ~11</span></button>
+            <button class="tag" data-l5-key="l5-rgb" id="tag-l5-rgb"><span>RGB LED</span></button>
+            <button class="tag" data-l5-key="l5-resistors" id="tag-l5-resistors"><span>3 RESISTORS</span></button>
           </div>
 
           <!-- Component Inspector Card (Top Corner on click) -->
@@ -649,6 +710,42 @@
                 <line x1="232" y1="92" x2="232" y2="100" stroke="#18213d" stroke-width="1.7" />
                 <line x1="225" y1="100" x2="239" y2="100" stroke="#18213d" stroke-width="1.8" stroke-linecap="round" />
                 <line x1="228" y1="104" x2="236" y2="104" stroke="#18213d" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+
+              <!-- Lesson 5 Schematic: ~D9/~D10/~D11 -> 3x 220 Ohm -> RGB LED -> GND -->
+              <svg id="schematic-svg-l5" class="schematic-svg" viewBox="0 0 290 120" style="display: none;">
+                <rect x="8" y="10" width="76" height="100" rx="6" fill="#f7f4ec" stroke="#18213d" stroke-width="1.8" />
+                <text x="46" y="30" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="11" fill="#18213d" letter-spacing="0.06em">ARDUINO</text>
+                <text x="76" y="48" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="9.5" fill="#5c6066">~D9</text>
+                <text x="76" y="72" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="9.5" fill="#5c6066">~D10</text>
+                <text x="76" y="96" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="9.5" fill="#5c6066">~D11</text>
+
+                <!-- R Channel -->
+                <text id="schematic-l5-r-state" x="108" y="39" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8" fill="#d64a3a">88%</text>
+                <line class="schematic-wire" x1="84" y1="44" x2="132" y2="44" stroke="#d64a3a" stroke-width="1.6" />
+                <polyline points="132,44 136,39 141,49 146,39 151,49 156,39 161,49 165,44" fill="none" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                <line class="schematic-wire" x1="165" y1="44" x2="208" y2="44" stroke="#d64a3a" stroke-width="1.6" />
+
+                <!-- G Channel -->
+                <text id="schematic-l5-g-state" x="108" y="63" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8" fill="#2d8a4e">37%</text>
+                <line class="schematic-wire" x1="84" y1="68" x2="132" y2="68" stroke="#2d8a4e" stroke-width="1.6" />
+                <polyline points="132,68 136,63 141,73 146,63 151,73 156,63 161,73 165,68" fill="none" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                <line class="schematic-wire" x1="165" y1="68" x2="208" y2="68" stroke="#2d8a4e" stroke-width="1.6" />
+
+                <!-- B Channel -->
+                <text id="schematic-l5-b-state" x="108" y="87" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8" fill="#3d6fc4">92%</text>
+                <line class="schematic-wire" x1="84" y1="92" x2="132" y2="92" stroke="#3d6fc4" stroke-width="1.6" />
+                <polyline points="132,92 136,87 141,97 146,87 151,97 156,87 161,97 165,92" fill="none" stroke="#18213d" stroke-width="1.6" stroke-linejoin="round" />
+                <line class="schematic-wire" x1="165" y1="92" x2="208" y2="92" stroke="#3d6fc4" stroke-width="1.6" />
+
+                <!-- RGB Mixed Diode -->
+                <text x="148" y="29" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="9" fill="#5c6066">3× 220 Ω</text>
+                <circle id="schematic-l5-rgb-dot" cx="218" cy="68" r="14" fill="#e05eeb" stroke="#18213d" stroke-width="1.7" />
+                <text x="218" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8" fill="#ffffff">RGB</text>
+                <line class="schematic-wire" x1="232" y1="68" x2="256" y2="68" stroke="#18213d" stroke-width="1.7" />
+                <line x1="256" y1="68" x2="256" y2="82" stroke="#18213d" stroke-width="1.7" />
+                <line x1="248" y1="82" x2="264" y2="82" stroke="#18213d" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="251" y1="86" x2="261" y2="86" stroke="#18213d" stroke-width="1.5" stroke-linecap="round" />
               </svg>
 
               <svg id="schematic-svg-l1" class="schematic-svg" viewBox="0 0 290 112" style="display: none;">
@@ -805,6 +902,13 @@
                   <rect x="75" y="30" width="8" height="8" rx="1.2" fill="#2f5597" stroke="#18213d" stroke-width="0.8" />
                   <circle cx="79" cy="34" r="2.6" fill="#262a33" />
                   <line x1="79" y1="34" x2="81" y2="32.2" stroke="#f8fafc" stroke-width="0.9" stroke-linecap="round" />
+                </g>
+                <!-- Lesson 5: 3 PWM Wires & RGB LED -->
+                <g id="minimap-l5" style="display: none;">
+                  <path d="M40,28 Q62,16 82,27" fill="none" stroke="#d64a3a" stroke-width="1.2" stroke-linecap="round" />
+                  <path d="M38,29 Q60,19 84,29" fill="none" stroke="#2d8a4e" stroke-width="1.2" stroke-linecap="round" />
+                  <path d="M36,30 Q58,22 86,31" fill="none" stroke="#3d6fc4" stroke-width="1.2" stroke-linecap="round" />
+                  <circle cx="84" cy="30" r="3.2" fill="#e05eeb" stroke="#18213d" stroke-width="0.9" />
                 </g>
               </g>
               <!-- Active Focus Frame -->
@@ -1221,7 +1325,7 @@
           </div>
 
           <!-- Lesson 5 -->
-          <div class="lesson-card">
+          <div class="lesson-card" id="lesson-btn-5">
             <div class="lesson-thumb">
               <svg viewBox="0 0 40 48" class="thumb-iso-svg">
                 <!-- RGB LED 4 Legs -->
