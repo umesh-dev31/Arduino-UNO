@@ -14,3 +14,4 @@ export * from './resistor';
 export * from './button';
 export * from './potentiometer';
 export * from './rgbLed';
+export * from './buzzer';

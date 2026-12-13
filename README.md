@@ -51,6 +51,18 @@ Switching to **2. Blink an LED** triggers a choreographed build-in animation—g
 
 ---
 
+### Lesson 5: Mix Colours (RGB LED & 3-Channel PWM)
+**5. Mix Colours** models a 5 mm common-cathode RGB LED wired to PWM pins `~9`, `~10`, and `~11` through three `220 Ω` resistors (`GND` on the longest leg), with 6 color preset swatches and per-channel `0–255` sliders.
+
+---
+
+### Lesson 6: Make a Sound (Passive Buzzer & `tone()`)
+**6. Make a Sound** models a 12 mm cylindrical passive piezo buzzer (`+` in `16d`, `−` in `19d`) wired from `D8` → `12a` → `100 Ω` resistor (`12b–16b`) → buzzer → `19a` → `GND`.
+- **Web Audio Synthesis & Sound Rings:** Runs a synchronized `500 ms` `tone()` / `noTone()` cycle with expanding 3D sound rings, `TONE <freq> Hz` / `OFF` schematic & wire pill states, and `D8 -> tone <freq> Hz` / `D8 -> noTone` Serial Monitor logs.
+- **Buzzer Inspector:** Includes a `100–2000 Hz` frequency slider, musical note buttons (`C4`–`C5`), and a **Mute** toggle that silences audio while keeping visual rings, current flow, and code highlighting active.
+
+---
+
 ### Interactive Schematic & Live Code Execution
 Toggling **Schematic (C)** opens a live circuit diagram synchronized with the **Try It Yourself** C++ editor and **Serial Monitor**, displaying real-time `HIGH` / `LOW` pin states, animated wire current flow, and LED illumination.
 
@@ -130,7 +142,9 @@ dilum/
     |   |-- lesson1/             Lesson 1: Meet the Board
     |   |-- lesson2/             Lesson 2: Blink an LED
     |   |-- lesson3/             Lesson 3: Push a Button
-    |   \-- lesson4/             Lesson 4: Turn a Knob
+    |   |-- lesson4/             Lesson 4: Turn a Knob
+    |   |-- lesson5/             Lesson 5: Mix Colours
+    |   \-- lesson6/             Lesson 6: Make a Sound
     \-- assets/                  Modular reusable 3D hardware asset builders
         |-- uno.ts               Arduino Uno Rev3 board assembly and anchors
         |-- breadboard.ts        30-column solderless breadboard with power rails
@@ -138,6 +152,8 @@ dilum/
         |-- resistor.ts          Axial resistor with color-band generation
         |-- button.ts            12 mm tactile SPST push button with depressable dome cap
         |-- potentiometer.ts     10 kΩ rotary potentiometer with rotatable knob
+        |-- rgbLed.ts            5 mm common-cathode RGB LED with PointLight glow
+        |-- buzzer.ts            12 mm passive piezo buzzer with expanding sound rings
         |-- wires.ts             Catmull-Rom arched Dupont wires and current flow shader/controller
         \-- index.ts             Unified barrel exports for all 3D assets
 ```

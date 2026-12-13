@@ -517,14 +517,16 @@ body {
 .callout-card.l2-card,
 .callout-card.l3-card,
 .callout-card.l4-card,
-.callout-card.l5-card {
+.callout-card.l5-card,
+.callout-card.l6-card {
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .callout-card.l2-card.l2-hidden,
 .callout-card.l3-card.l2-hidden,
 .callout-card.l4-card.l2-hidden,
-.callout-card.l5-card.l2-hidden {
+.callout-card.l5-card.l2-hidden,
+.callout-card.l6-card.l2-hidden {
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
@@ -1462,6 +1464,47 @@ body {
 .insp-slider-b::-webkit-slider-thumb { border-color: #3b82f6; }
 .insp-slider-b::-moz-range-thumb { border-color: #3b82f6; }
 
+.insp-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.insp-note-btn {
+  border: 1px solid rgba(150, 134, 110, 0.38);
+  background: #fdf9f0;
+  color: #18213d;
+  border-radius: 6px;
+  padding: 5px 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.insp-note-btn:hover {
+  border-color: #00a8ad;
+  background: rgba(0, 168, 173, 0.1);
+}
+
+.insp-note-btn.is-active {
+  background: #18213d;
+  color: #fdf8ef;
+  border-color: #18213d;
+}
+
+.l6-guide-step {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.l6-guide-step:hover {
+  background: rgba(0, 168, 173, 0.08);
+}
+
 .insp-slider::-moz-range-thumb {
   width: 14px;
   height: 14px;
@@ -1478,6 +1521,47 @@ body {
 .insp-slider-g::-moz-range-thumb { border-color: #22c55e; }
 .insp-slider-b::-webkit-slider-thumb { border-color: #3b82f6; }
 .insp-slider-b::-moz-range-thumb { border-color: #3b82f6; }
+
+.insp-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.insp-note-btn {
+  border: 1px solid rgba(150, 134, 110, 0.38);
+  background: #fdf9f0;
+  color: #18213d;
+  border-radius: 6px;
+  padding: 5px 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.insp-note-btn:hover {
+  border-color: #00a8ad;
+  background: rgba(0, 168, 173, 0.1);
+}
+
+.insp-note-btn.is-active {
+  background: #18213d;
+  color: #fdf8ef;
+  border-color: #18213d;
+}
+
+.l6-guide-step {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.l6-guide-step:hover {
+  background: rgba(0, 168, 173, 0.08);
+}
 
 .code-delay-val.is-edited {
   background: rgba(0, 168, 173, 0.14);
