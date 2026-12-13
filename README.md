@@ -77,6 +77,13 @@ Switching to **2. Blink an LED** triggers a choreographed build-in animation—g
 
 ---
 
+### Lesson 8: Measure Distance (HC-SR04 Ultrasonic Sensor)
+**8. Measure Distance** models an opaque upright `45 × 20 mm` HC-SR04 ultrasonic sensor on a floor stand beside the Arduino Uno, wired with female-to-male jumpers (`VCC → 5V`, `TRIG → D7`, `ECHO → D6`, `GND → GND`) facing a draggable target box (`2–200 cm`).
+- **Single-Cycle Echo & Formula Readout:** Pressing **Run** sends slowed TX wave arcs from **T** to the box and returning RX echo arcs to **R**, computing `us = cm * 2 / 0.0343` and logging `(us * 0.0343 / 2)` to 2 decimals (e.g., `49.99 cm` at `50 cm`) or `"Out of range"` when **No object** is enabled.
+- **Interactive Box & Challenge Mode:** Drag the target box directly along the floor (without orbiting/panning the camera) or use the Inspector `2–200 cm` slider, **Reset (50 cm)**, and **Try challenge** (lights `LED_BUILTIN` below `10 cm`).
+
+---
+
 ### Interactive Schematic & Live Code Execution
 Toggling **Schematic (C)** opens a live circuit diagram synchronized with the **Try It Yourself** C++ editor and **Serial Monitor**, displaying real-time `HIGH` / `LOW` pin states, animated wire current flow, and LED illumination.
 
@@ -159,7 +166,8 @@ dilum/
     |   |-- lesson4/             Lesson 4: Turn a Knob
     |   |-- lesson5/             Lesson 5: Mix Colours
     |   |-- lesson6/             Lesson 6: Make a Sound
-    |   \-- lesson7/             Lesson 7: Sweep a Servo
+    |   |-- lesson7/             Lesson 7: Sweep a Servo
+    |   \-- lesson8/             Lesson 8: Measure Distance
     \-- assets/                  Modular reusable 3D hardware asset builders
         |-- uno.ts               Arduino Uno Rev3 board assembly and anchors
         |-- breadboard.ts        30-column solderless breadboard with power rails
@@ -170,6 +178,7 @@ dilum/
         |-- rgbLed.ts            5 mm common-cathode RGB LED with PointLight glow
         |-- buzzer.ts            12 mm passive piezo buzzer with expanding sound rings
         |-- servo.ts             SG90 micro servo with rotatable horn and 3-wire lead
+        |-- ultrasonic.ts        HC-SR04 ultrasonic sensor, floor stand, target box & waves
         |-- wires.ts             Catmull-Rom arched Dupont wires and current flow shader/controller
         \-- index.ts             Unified barrel exports for all 3D assets
 ```

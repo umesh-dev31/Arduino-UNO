@@ -19,6 +19,12 @@ import {
   setServoAngle,
   buildServoLead,
   buildServoJumper,
+  buildUltrasonicSensor,
+  buildTargetBox,
+  setObstacleKind,
+  type ObstacleKind,
+  buildUltrasonicJumper,
+  setUltrasonicWaves,
   setLEDState,
   setLEDBrightness,
   setLEDColor,
@@ -39,6 +45,8 @@ import {
   buildLesson6CalloutCards,
   lesson7Sidebar,
   buildLesson7CalloutCards,
+  lesson8Sidebar,
+  buildLesson8CalloutCards,
   type BoardCallout,
   type CircuitCalloutConfig,
   type LessonId
@@ -904,6 +912,214 @@ lesson7Group.add(wireServoD9);
   '5V': { getUnoPin: getUnoPin('5V'), jumperEnd: wireServo5V.userData.wire.ends[0].position.toArray() },
   D9: { getUnoPin: getUnoPin('D9'), jumperEnd: wireServoD9.userData.wire.ends[0].position.toArray() }
 };
+
+// Lesson 8 Hardware: HC-SR04 Upright on Floor + Draggable Target Box + 4 Female-to-Male Jumpers (no breadboard)
+const lesson8Group = new THREE.Group();
+lesson8Group.visible = false;
+breadboardGroup.add(lesson8Group);
+
+const [vcc8x, vcc8y, vcc8z] = getUnoPin('5V');
+const uno5V8Pos = unoBoard.position.clone().add(new THREE.Vector3(vcc8x, vcc8y, vcc8z));
+const [trig8x, trig8y, trig8z] = getUnoPin('D7');
+const unoD7_8Pos = unoBoard.position.clone().add(new THREE.Vector3(trig8x, trig8y, trig8z));
+const [echo8x, echo8y, echo8z] = getUnoPin('D6');
+const unoD6_8Pos = unoBoard.position.clone().add(new THREE.Vector3(echo8x, echo8y, echo8z));
+const [gnd8x, gnd8y, gnd8z] = getUnoPin('GND');
+const unoGnd8Pos = unoBoard.position.clone().add(new THREE.Vector3(gnd8x, gnd8y, gnd8z));
+
+const ultrasonicPos = new THREE.Vector3(50, -4.0, 0);
+const ultrasonicRes = buildUltrasonicSensor();
+const ultrasonicSensor = ultrasonicRes.group;
+ultrasonicSensor.position.copy(ultrasonicPos);
+registerLiftablePart(ultrasonicSensor, 'ultrasonic', 'HC-SR04 SENSOR', 'Ultrasonic distance sensor (2–400 cm). Click for slider, No object & Challenge.', true, 0);
+lesson8Group.add(ultrasonicSensor);
+
+const obstacleMeta: Record<ObstacleKind, { title: string; desc: string }> = {
+  car: { title: 'TOY CAR', desc: 'Smooth curves and bumpers: great for motion tests.' },
+  box: { title: 'CARDBOARD BOX', desc: 'Flat and hard: a strong, steady echo.' },
+  ball: { title: 'RUBBER BALL', desc: 'Curved surface: scatters part of the echo.' },
+  wall: { title: 'FLAT WALL', desc: 'Wide solid surface: maximum ultrasonic reflection.' }
+};
+
+const targetBox = buildTargetBox();
+registerLiftablePart(targetBox, 'targetBox', 'TARGET BOX', 'Drag left/right along the floor (2–200 cm) to test echo distance.', true, 0);
+lesson8Group.add(targetBox);
+
+const usPinWorld = (local: THREE.Vector3) => ultrasonicPos.clone().add(local);
+const wireUsVcc = buildUltrasonicJumper(
+  usPinWorld(ultrasonicRes.pinAnchors.vcc),
+  uno5V8Pos,
+  '#d64a3a',
+  16.5,
+  [new THREE.Vector3(38, 13.5, 16), new THREE.Vector3(18, 16.0, 26)]
+);
+registerLiftablePart(wireUsVcc, 'wireUsVcc', 'VCC WIRE (5V)', 'Red female-to-male jumper from HC-SR04 VCC to Arduino 5V.', true);
+lesson8Group.add(wireUsVcc);
+const wireUsVccFlow = attachWireCurrentFlow(wireUsVcc, { baseColor: '#d64a3a', pulseColor: '#fde047', speed: 1.6, repeat: 10 });
+wireUsVccFlow.setFlowing(false);
+
+const wireUsTrig = buildUltrasonicJumper(
+  usPinWorld(ultrasonicRes.pinAnchors.trig),
+  unoD7_8Pos,
+  '#eab308',
+  16.5,
+  [new THREE.Vector3(34, 15.5, -14)]
+);
+registerLiftablePart(wireUsTrig, 'wireUsTrig', 'TRIG WIRE (D7)', 'Yellow female-to-male jumper from HC-SR04 TRIG to Arduino D7.', true);
+lesson8Group.add(wireUsTrig);
+const wireUsTrigFlow = attachWireCurrentFlow(wireUsTrig, { baseColor: '#eab308', pulseColor: '#fef08a', speed: 2.0, repeat: 10 });
+wireUsTrigFlow.setFlowing(false);
+const anchorWireUsTrig = new THREE.Object3D();
+const pathUsTrig = wireUsTrigFlow.getPath();
+if (pathUsTrig) {
+  anchorWireUsTrig.position.copy(pathUsTrig.getPoint(0.5));
+  wireUsTrig.add(anchorWireUsTrig);
+}
+
+const wireUsEcho = buildUltrasonicJumper(
+  usPinWorld(ultrasonicRes.pinAnchors.echo),
+  unoD6_8Pos,
+  '#22c55e',
+  15.0,
+  [new THREE.Vector3(37, 14.0, -12)]
+);
+registerLiftablePart(wireUsEcho, 'wireUsEcho', 'ECHO WIRE (D6)', 'Green female-to-male jumper from HC-SR04 ECHO to Arduino D6.', true);
+lesson8Group.add(wireUsEcho);
+const wireUsEchoFlow = attachWireCurrentFlow(wireUsEcho, { baseColor: '#22c55e', pulseColor: '#bbf7d0', speed: -2.0, repeat: 10 });
+wireUsEchoFlow.setFlowing(false);
+const anchorWireUsEcho = new THREE.Object3D();
+const pathUsEcho = wireUsEchoFlow.getPath();
+if (pathUsEcho) {
+  anchorWireUsEcho.position.copy(pathUsEcho.getPoint(0.5));
+  wireUsEcho.add(anchorWireUsEcho);
+}
+
+const wireUsGnd = buildUltrasonicJumper(
+  usPinWorld(ultrasonicRes.pinAnchors.gnd),
+  unoGnd8Pos,
+  '#262a33',
+  18.5,
+  [new THREE.Vector3(38, 17.5, -26), new THREE.Vector3(8, 19.0, -28)]
+);
+registerLiftablePart(wireUsGnd, 'wireUsGnd', 'GND WIRE (GND)', 'Black female-to-male jumper from HC-SR04 GND to Arduino GND.', true);
+lesson8Group.add(wireUsGnd);
+const wireUsGndFlow = attachWireCurrentFlow(wireUsGnd, { baseColor: '#262a33', pulseColor: '#7dd3fc', speed: -1.6, repeat: 10 });
+wireUsGndFlow.setFlowing(false);
+const anchorWireUsGnd = new THREE.Object3D();
+const pathUsGnd = wireUsGndFlow.getPath();
+if (pathUsGnd) {
+  anchorWireUsGnd.position.copy(pathUsGnd.getPoint(0.5));
+  wireUsGnd.add(anchorWireUsGnd);
+}
+
+let usDistanceCm = 50;
+let usNoObject = false;
+let usChallengeMode = false;
+let usAutoDrive = false;
+let usAutoDriveDir: 1 | -1 = 1;
+let usAutoDriveFloat = 50;
+let usObstacleKind: ObstacleKind = 'box';
+let usWavePhase = 0;
+let usCycleTargetCm = 50;
+let usCycleNoObject = false;
+let usLastAnimTime: number | null = null;
+let draggingTargetBox = false;
+
+function cmToBoxX(cm: number): number {
+  const clamped = Math.max(2, Math.min(200, cm));
+  return 75.0 + ((clamped - 2) / 198) * 90.0;
+}
+
+function boxXToCm(x: number): number {
+  return Math.max(2, Math.min(200, Math.round(2 + ((x - 75.0) / 90.0) * 198)));
+}
+
+function getUltrasonicReadings() {
+  if (usNoObject) {
+    return { us: 0, measuredCmText: 'Out of range', echoText: '0 µs' };
+  }
+  const us = Math.round((usDistanceCm * 2) / 0.0343);
+  const measured = (us * 0.0343) / 2;
+  return { us, measuredCmText: `${measured.toFixed(2)} cm`, echoText: `${us} µs` };
+}
+
+function syncUltrasonicWiresFlow() {
+  const active = activeLesson === 8 && showCurrentFlow && isRunning;
+  wireUsVccFlow.setFlowing(active);
+  wireUsTrigFlow.setFlowing(active);
+  wireUsEchoFlow.setFlowing(active && !usNoObject);
+  wireUsGndFlow.setFlowing(active);
+}
+
+function syncUltrasonicChallengeUI() {
+  const setupEl = document.getElementById('l8-challenge-setup');
+  const loopEl = document.getElementById('l8-challenge-loop');
+  if (setupEl) setupEl.style.display = usChallengeMode ? 'inline' : 'none';
+  if (loopEl) loopEl.style.display = usChallengeMode ? 'inline' : 'none';
+  if (activeLesson === 8 && leds && leds.L) {
+    const lit = isRunning && usChallengeMode && !usNoObject && usDistanceCm < 10;
+    leds.L.emissive.setHex(lit ? 0xff8800 : 0x000000);
+    leds.L.emissiveIntensity = lit ? 2.5 : 0.0;
+  }
+}
+
+function setUltrasonicDistance(cm: number) {
+  usDistanceCm = Math.max(2, Math.min(200, Math.round(cm)));
+  targetBox.position.set(cmToBoxX(usDistanceCm), -4.0, 0);
+  targetBox.visible = !usNoObject;
+
+  const { measuredCmText, echoText } = getUltrasonicReadings();
+  const slider = document.getElementById('us-dist-slider') as HTMLInputElement | null;
+  if (slider) {
+    if (Number(slider.value) !== usDistanceCm) slider.value = String(usDistanceCm);
+    syncSliderTrack(slider);
+  }
+  const distValEl = document.getElementById('us-dist-val');
+  if (distValEl) distValEl.textContent = usNoObject ? 'Out of range' : `${usDistanceCm} cm`;
+  const measEl = document.getElementById('us-measured-val');
+  if (measEl) measEl.textContent = measuredCmText;
+  const echoEl = document.getElementById('us-echo-val');
+  if (echoEl) echoEl.textContent = echoText;
+
+  if (activeLesson === 8) {
+    const tagReadout = document.getElementById('tag-l8-readout')?.querySelector('span');
+    if (tagReadout) tagReadout.textContent = usNoObject ? 'Out of range' : `${measuredCmText} · ${echoText}`;
+    const schemDist = document.getElementById('schematic-l8-dist');
+    if (schemDist) schemDist.textContent = measuredCmText;
+    const schemEcho = document.getElementById('schematic-l8-echo');
+    if (schemEcho) schemEcho.textContent = `ECHO ${echoText}`;
+  }
+  syncUltrasonicChallengeUI();
+  syncUltrasonicWiresFlow();
+}
+
+function startUltrasonicLoop() {
+  usWavePhase = 0;
+  usCycleTargetCm = usDistanceCm;
+  usCycleNoObject = usNoObject;
+  usLastAnimTime = performance.now();
+  syncUltrasonicWiresFlow();
+  syncUltrasonicChallengeUI();
+  const { measuredCmText } = getUltrasonicReadings();
+  appendSerialLine(measuredCmText);
+}
+
+function stopUltrasonicLoop() {
+  usLastAnimTime = null;
+  setUltrasonicWaves(ultrasonicSensor, false, 0, 50, false);
+  syncUltrasonicWiresFlow();
+  if (activeLesson === 8) {
+    document.getElementById('line-l8-trig')?.classList.remove('line-highlight');
+    document.getElementById('line-l8-echo')?.classList.remove('line-highlight');
+    document.getElementById('line-l8-print')?.classList.remove('line-highlight');
+    if (leds && leds.L) {
+      leds.L.emissive.setHex(0x000000);
+      leds.L.emissiveIntensity = 0.0;
+    }
+  }
+}
+
+setUltrasonicDistance(50);
 const wireServoD9Flow = attachWireCurrentFlow(wireServoD9, { baseColor: '#f0a53a', pulseColor: '#fbe044', speed: 2.0, repeat: 10 });
 wireServoD9Flow.setFlowing(false);
 const anchorWireServoD9 = new THREE.Object3D();
@@ -1056,6 +1272,12 @@ const cameraPresets = {
     zoom: 7.2,
     azimuth: 36 * DEG2RAD,
     elevation: 43 * DEG2RAD
+  },
+  ultrasonic: {
+    target: new THREE.Vector3(56, 2, 0),
+    zoom: 4.8,
+    azimuth: 36 * DEG2RAD,
+    elevation: 43 * DEG2RAD
   }
 };
 
@@ -1065,7 +1287,7 @@ function getLayoutScale(): number {
   return Math.min(1.0, Math.max(0.62, Math.min(w / 1160, h / 720)));
 }
 
-function getPresetZoom(presetName: 'uno' | 'workbench' | 'servo'): number {
+function getPresetZoom(presetName: 'uno' | 'workbench' | 'servo' | 'ultrasonic'): number {
   return cameraPresets[presetName].zoom * getLayoutScale();
 }
 
@@ -1231,8 +1453,8 @@ function syncSpecsForLesson2() {
 }
 
 function syncSidebarForLesson(lesson: LessonId) {
-  if (basicsRatioEl) basicsRatioEl.textContent = `${lesson}/7`;
-  if (basicsFillEl) basicsFillEl.style.width = `${(lesson / 7) * 100}%`;
+  if (basicsRatioEl) basicsRatioEl.textContent = `${lesson}/8`;
+  if (basicsFillEl) basicsFillEl.style.width = `${(lesson / 8) * 100}%`;
   const activeCard = document.getElementById(`lesson-btn-${lesson}`);
   if (activeCard) {
     activeCard.classList.add('is-completed');
@@ -1336,17 +1558,19 @@ function syncSidebarForLesson(lesson: LessonId) {
 <span class="ln">11</span>   <span class="fn">delay</span>(<span class="num code-delay-val${offDurationMs !== 1000 ? ' is-edited' : ''}" id="code-off-ms">${offDurationMs}</span>);
 <span class="ln">12</span> }`;
     }
-  } else if (lesson === 3 || lesson === 4 || lesson === 5 || lesson === 6 || lesson === 7) {
+  } else if (lesson === 3 || lesson === 4 || lesson === 5 || lesson === 6 || lesson === 7 || lesson === 8) {
     const content =
-      lesson === 7
-        ? lesson7Sidebar
-        : lesson === 6
-          ? lesson6Sidebar
-          : lesson === 5
-            ? lesson5Sidebar
-            : lesson === 3
-              ? lesson3Sidebar
-              : lesson4Sidebar;
+      lesson === 8
+        ? lesson8Sidebar
+        : lesson === 7
+          ? lesson7Sidebar
+          : lesson === 6
+            ? lesson6Sidebar
+            : lesson === 5
+              ? lesson5Sidebar
+              : lesson === 3
+                ? lesson3Sidebar
+                : lesson4Sidebar;
     if (overviewInfoCard) overviewInfoCard.innerHTML = content.overviewHtml;
     if (pinoutInfoCard) pinoutInfoCard.innerHTML = content.pinoutHtml;
     if (exampleInfoCard) exampleInfoCard.innerHTML = content.exampleHtml;
@@ -1377,6 +1601,19 @@ function syncSidebarForLesson(lesson: LessonId) {
           else if (partKey === 'wireServo5V') selectPart(wireServo5V, 'wireServo5V');
           else if (partKey === 'wireServoGnd') selectPart(wireServoGnd, 'wireServoGnd');
           else if (partKey === 'wireServoD9') selectPart(wireServoD9, 'wireServoD9');
+        });
+      });
+    } else if (lesson === 8) {
+      syncUltrasonicChallengeUI();
+      document.querySelectorAll('.l8-guide-step').forEach(el => {
+        el.addEventListener('click', () => {
+          const partKey = (el as HTMLElement).dataset.highlightPart;
+          if (partKey === 'ultrasonic') selectPart(ultrasonicSensor, 'ultrasonic');
+          else if (partKey === 'targetBox') selectPart(targetBox, 'targetBox');
+          else if (partKey === 'wireUsVcc') selectPart(wireUsVcc, 'wireUsVcc');
+          else if (partKey === 'wireUsTrig') selectPart(wireUsTrig, 'wireUsTrig');
+          else if (partKey === 'wireUsEcho') selectPart(wireUsEcho, 'wireUsEcho');
+          else if (partKey === 'wireUsGnd') selectPart(wireUsGnd, 'wireUsGnd');
         });
       });
     }
@@ -1550,6 +1787,134 @@ function renderInspectorRowsForKey(key: string | null) {
       sound.setToneMuted(nextMuted);
       muteBtn.classList.toggle('is-active', nextMuted);
       muteBtn.textContent = nextMuted ? 'Unmute' : 'Mute';
+    });
+    return;
+  }
+
+  if (key === 'targetBox') {
+    const meta = obstacleMeta[usObstacleKind];
+    if (inspTitle) inspTitle.textContent = meta.title;
+    if (inspDesc) inspDesc.textContent = meta.desc;
+    syncInspRunButton();
+
+    const obsBlock = document.createElement('div');
+    obsBlock.className = 'insp-control-block';
+    obsBlock.innerHTML = `
+      <div class="insp-control-head">
+        <span class="insp-control-label">OBSTACLE</span>
+      </div>
+      <div class="insp-res-pills" style="grid-template-columns:repeat(4,1fr);display:grid;gap:6px;">
+        <button type="button" class="insp-res-pill insp-obs-btn ${usObstacleKind === 'car' ? 'is-active' : ''}" data-obs="car">Car</button>
+        <button type="button" class="insp-res-pill insp-obs-btn ${usObstacleKind === 'box' ? 'is-active' : ''}" data-obs="box">Box</button>
+        <button type="button" class="insp-res-pill insp-obs-btn ${usObstacleKind === 'ball' ? 'is-active' : ''}" data-obs="ball">Ball</button>
+        <button type="button" class="insp-res-pill insp-obs-btn ${usObstacleKind === 'wall' ? 'is-active' : ''}" data-obs="wall">Wall</button>
+      </div>
+      <div class="insp-control-head" style="margin-top:12px;">
+        <span class="insp-control-label">DISTANCE</span>
+        <span class="insp-control-val" id="us-dist-val">${usNoObject ? 'Out of range' : `${usDistanceCm} cm`}</span>
+      </div>
+      <input type="range" id="us-dist-slider" class="insp-slider" min="2" max="200" step="1" value="${usDistanceCm}" ${usNoObject ? 'disabled' : ''} />
+      <label class="insp-toggle-row" id="us-autodrive-row">
+        <span class="insp-switch ${usAutoDrive ? 'is-on' : ''}" id="us-autodrive-switch"></span>
+        <span>Drive back and forth while running</span>
+      </label>
+      <div class="insp-drag-hint" style="margin-top:6px;">or drag it in the scene</div>
+    `;
+    inspRows.appendChild(obsBlock);
+
+    obsBlock.querySelectorAll('.insp-obs-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextKind = (btn as HTMLElement).dataset.obs as ObstacleKind;
+        usObstacleKind = nextKind;
+        setObstacleKind(targetBox, nextKind);
+        const m = obstacleMeta[nextKind];
+        if (inspTitle) inspTitle.textContent = m.title;
+        if (inspDesc) inspDesc.textContent = m.desc;
+        obsBlock.querySelectorAll('.insp-obs-btn').forEach(b => {
+          b.classList.toggle('is-active', (b as HTMLElement).dataset.obs === nextKind);
+        });
+      });
+    });
+
+    const distSlider = obsBlock.querySelector('#us-dist-slider') as HTMLInputElement | null;
+    syncSliderTrack(distSlider);
+    distSlider?.addEventListener('input', () => {
+      if (usNoObject) usNoObject = false;
+      usAutoDrive = false;
+      document.getElementById('us-autodrive-switch')?.classList.remove('is-on');
+      usAutoDriveFloat = Number(distSlider.value);
+      setUltrasonicDistance(Number(distSlider.value));
+    });
+
+    obsBlock.querySelector('#us-autodrive-row')?.addEventListener('click', () => {
+      usAutoDrive = !usAutoDrive;
+      usAutoDriveFloat = usDistanceCm;
+      document.getElementById('us-autodrive-switch')?.classList.toggle('is-on', usAutoDrive);
+      if (usAutoDrive && !isRunning) btnRunSketch.click();
+    });
+    return;
+  }
+
+  if (key === 'ultrasonic') {
+    if (inspDesc) inspDesc.textContent = 'Move the obstacle (2–200 cm) or toggle No object & Challenge.';
+    syncInspRunButton();
+
+    const { measuredCmText, echoText } = getUltrasonicReadings();
+    const distBlock = document.createElement('div');
+    distBlock.className = 'insp-control-block';
+    distBlock.innerHTML = `
+      <div class="insp-control-head">
+        <span class="insp-control-label">TARGET DISTANCE</span>
+        <span class="insp-control-val" id="us-dist-val">${usNoObject ? 'Out of range' : `${usDistanceCm} cm`}</span>
+      </div>
+      <input type="range" id="us-dist-slider" class="insp-slider" min="2" max="200" step="1" value="${usDistanceCm}" ${usNoObject ? 'disabled' : ''} />
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#5c6066;">
+        <span>ECHO: <strong id="us-echo-val">${echoText}</strong></span>
+        <span>CALC: <strong id="us-measured-val">${measuredCmText}</strong></span>
+      </div>
+      <div class="insp-res-pills" style="margin-top:8px;">
+        <button type="button" id="us-no-obj-btn" class="insp-res-pill ${usNoObject ? 'is-active' : ''}">No object</button>
+        <button type="button" id="us-reset-btn" class="insp-res-pill">50 cm</button>
+        <button type="button" id="us-challenge-btn" class="insp-res-pill ${usChallengeMode ? 'is-active' : ''}">Challenge</button>
+      </div>
+      <div class="insp-res-note" style="margin-top:6px;">Sensor range: 2–400 cm (scene: 2–200 cm). Wave arcs are slowed down so you can see them travel.</div>
+    `;
+    inspRows.appendChild(distBlock);
+
+    const distSlider = distBlock.querySelector('#us-dist-slider') as HTMLInputElement | null;
+    syncSliderTrack(distSlider);
+    distSlider?.addEventListener('input', () => {
+      if (usNoObject) {
+        usNoObject = false;
+        const noBtn = document.getElementById('us-no-obj-btn');
+        noBtn?.classList.remove('is-active');
+      }
+      usAutoDrive = false;
+      usAutoDriveFloat = Number(distSlider.value);
+      setUltrasonicDistance(Number(distSlider.value));
+    });
+
+    distBlock.querySelector('#us-no-obj-btn')?.addEventListener('click', (e) => {
+      usNoObject = !usNoObject;
+      (e.currentTarget as HTMLElement).classList.toggle('is-active', usNoObject);
+      if (distSlider) distSlider.disabled = usNoObject;
+      setUltrasonicDistance(usDistanceCm);
+    });
+
+    distBlock.querySelector('#us-reset-btn')?.addEventListener('click', () => {
+      usNoObject = false;
+      usAutoDrive = false;
+      usAutoDriveFloat = 50;
+      const noBtn = document.getElementById('us-no-obj-btn');
+      noBtn?.classList.remove('is-active');
+      if (distSlider) distSlider.disabled = false;
+      setUltrasonicDistance(50);
+    });
+
+    distBlock.querySelector('#us-challenge-btn')?.addEventListener('click', (e) => {
+      usChallengeMode = !usChallengeMode;
+      (e.currentTarget as HTMLElement).classList.toggle('is-active', usChallengeMode);
+      syncUltrasonicChallengeUI();
     });
     return;
   }
@@ -2153,6 +2518,27 @@ const lesson7Cards: CircuitCalloutConfig[] = buildLesson7CalloutCards({
   servo
 });
 
+const anchorL8Gnd = new THREE.Object3D();
+anchorL8Gnd.position.copy(unoGnd8Pos);
+scene.add(anchorL8Gnd);
+
+const anchorL8Trig = new THREE.Object3D();
+anchorL8Trig.position.copy(unoD7_8Pos);
+scene.add(anchorL8Trig);
+
+const anchorL8Echo = new THREE.Object3D();
+anchorL8Echo.position.copy(unoD6_8Pos);
+scene.add(anchorL8Echo);
+
+const lesson8Cards: CircuitCalloutConfig[] = buildLesson8CalloutCards({
+  vcc: anchorL8Gnd,
+  trig: anchorL8Trig,
+  echo: anchorL8Echo,
+  gnd: anchorL8Gnd,
+  sensor: ultrasonicSensor,
+  box: targetBox
+});
+
 function updateCallouts() {
   let svgContent = '';
   const w = container.clientWidth;
@@ -2163,7 +2549,7 @@ function updateCallouts() {
     // LESSON 1: MEET THE BOARD (Uno Callout Badges)
     // ==========================================
     // Hide Lesson 2/3/4 elements
-    for (const card of [...lesson2Cards, ...lesson3Cards, ...lesson4Cards, ...lesson5Cards, ...lesson6Cards, ...lesson7Cards]) {
+    for (const card of [...lesson2Cards, ...lesson3Cards, ...lesson4Cards, ...lesson5Cards, ...lesson6Cards, ...lesson7Cards, ...lesson8Cards]) {
       const el = document.getElementById(card.badgeId);
       if (el) el.style.display = 'none';
     }
@@ -2172,11 +2558,13 @@ function updateCallouts() {
     const l5Tags = document.getElementById('l5-tags-layer');
     const l6Tags = document.getElementById('l6-tags-layer');
     const l7Tags = document.getElementById('l7-tags-layer');
+    const l8Tags = document.getElementById('l8-tags-layer');
     if (l3Tags) l3Tags.style.display = 'none';
     if (l4Tags) l4Tags.style.display = 'none';
     if (l5Tags) l5Tags.style.display = 'none';
     if (l6Tags) l6Tags.style.display = 'none';
     if (l7Tags) l7Tags.style.display = 'none';
+    if (l8Tags) l8Tags.style.display = 'none';
     const pD13 = document.getElementById('pill-wire-d13');
     const pGnd = document.getElementById('pill-wire-gnd');
     if (pD13) pD13.style.display = 'none';
@@ -2304,6 +2692,7 @@ function updateCallouts() {
     const l5TagsLayer = document.getElementById('l5-tags-layer');
     const l6TagsLayer = document.getElementById('l6-tags-layer');
     const l7TagsLayer = document.getElementById('l7-tags-layer');
+    const l8TagsLayer = document.getElementById('l8-tags-layer');
     if (tagsLayer) tagsLayer.style.display = 'none';
     if (l2TagsLayer) {
       l2TagsLayer.style.display = activeLesson === 2 ? 'block' : 'none';
@@ -2329,27 +2718,33 @@ function updateCallouts() {
       l7TagsLayer.style.display = activeLesson === 7 ? 'block' : 'none';
       l7TagsLayer.classList.toggle('is-free', activeLesson === 7 && !showL2Cards);
     }
+    if (l8TagsLayer) {
+      l8TagsLayer.style.display = activeLesson === 8 ? 'block' : 'none';
+      l8TagsLayer.classList.toggle('is-free', activeLesson === 8 && !showL2Cards);
+    }
     if (calloutsLayer) calloutsLayer.classList.toggle('is-free', !showL2Cards);
     calloutsSvg.classList.toggle('is-free', !showL2Cards);
 
     // Hide cards belonging to inactive lessons
-    for (const c of [...lesson2Cards, ...lesson3Cards, ...lesson4Cards, ...lesson5Cards, ...lesson6Cards, ...lesson7Cards]) {
+    for (const c of [...lesson2Cards, ...lesson3Cards, ...lesson4Cards, ...lesson5Cards, ...lesson6Cards, ...lesson7Cards, ...lesson8Cards]) {
       const el = document.getElementById(c.badgeId);
       if (el) el.style.display = 'none';
     }
 
     const activeCards =
-      activeLesson === 7
-        ? lesson7Cards
-        : activeLesson === 6
-          ? lesson6Cards
-          : activeLesson === 5
-            ? lesson5Cards
-            : activeLesson === 4
-              ? lesson4Cards
-              : activeLesson === 3
-                ? lesson3Cards
-                : lesson2Cards;
+      activeLesson === 8
+        ? lesson8Cards
+        : activeLesson === 7
+          ? lesson7Cards
+          : activeLesson === 6
+            ? lesson6Cards
+            : activeLesson === 5
+              ? lesson5Cards
+              : activeLesson === 4
+                ? lesson4Cards
+                : activeLesson === 3
+                  ? lesson3Cards
+                  : lesson2Cards;
 
     // Position and show active lesson cards with editorial leader lines
     for (const card of activeCards) {
@@ -2402,6 +2797,13 @@ function updateCallouts() {
         }
       }
 
+      if (card.anchor === 'l8-box') {
+        const readoutEl = document.getElementById('tag-l8-readout');
+        if (readoutEl) {
+          readoutEl.style.transform = `translate(${Math.round(pt.x - 36)}px, ${Math.round(pt.y - 72)}px)`;
+        }
+      }
+
       if (showL2Cards) {
         cardEl.style.display = 'flex';
         let badgeX = cx + card.x * scale;
@@ -2446,13 +2848,15 @@ function updateCallouts() {
     const pD13 = document.getElementById('pill-wire-d13');
     if (pD13) {
       const wireAnchor =
-        activeLesson === 7
-          ? anchorWireServoD9
-          : activeLesson === 6
-            ? anchorWireBuzzerD8
-            : activeLesson === 4
-              ? anchorWireD9
-              : anchorWireD13;
+        activeLesson === 8
+          ? anchorWireUsTrig
+          : activeLesson === 7
+            ? anchorWireServoD9
+            : activeLesson === 6
+              ? anchorWireBuzzerD8
+              : activeLesson === 4
+                ? anchorWireD9
+                : anchorWireD13;
       if (showCurrentFlow && activeLesson !== 5 && wireAnchor) {
         pD13.style.display = 'flex';
         const ptD13 = projectPoint(wireAnchor);
@@ -2461,15 +2865,17 @@ function updateCallouts() {
         const txt = pD13.querySelector('.pill-text') || pD13.querySelector('span:last-child');
         if (txt) {
           txt.textContent =
-            activeLesson === 7
-              ? `D9 · ${Math.round(servoAngle)}°`
-              : activeLesson === 6
-                ? (buzzerToneActive ? `TONE ${buzzerFreqHz} Hz` : 'OFF')
-                : activeLesson === 4
-                  ? `PWM ${Math.round((potValue / 1023) * 100)}%`
-                  : ledState
-                    ? 'HIGH'
-                    : 'LOW';
+            activeLesson === 8
+              ? (usNoObject ? 'TRIG · OOR' : `TRIG · ${usDistanceCm} cm`)
+              : activeLesson === 7
+                ? `D9 · ${Math.round(servoAngle)}°`
+                : activeLesson === 6
+                  ? (buzzerToneActive ? `TONE ${buzzerFreqHz} Hz` : 'OFF')
+                  : activeLesson === 4
+                    ? `PWM ${Math.round((potValue / 1023) * 100)}%`
+                    : ledState
+                      ? 'HIGH'
+                      : 'LOW';
         }
       } else {
         pD13.style.display = 'none';
@@ -2479,11 +2885,13 @@ function updateCallouts() {
     const pGnd = document.getElementById('pill-wire-gnd');
     if (pGnd) {
       const gndAnchor =
-        activeLesson === 7
-          ? anchorWireServoGnd
-          : activeLesson === 6
-            ? anchorWireBuzzerGnd
-            : anchorWireGnd;
+        activeLesson === 8
+          ? anchorWireUsGnd
+          : activeLesson === 7
+            ? anchorWireServoGnd
+            : activeLesson === 6
+              ? anchorWireBuzzerGnd
+              : anchorWireGnd;
       if (showCurrentFlow && activeLesson !== 5 && gndAnchor) {
         pGnd.style.display = 'flex';
         const ptGnd = projectPoint(gndAnchor);
@@ -2660,8 +3068,10 @@ function checkInteractiveHover(e: PointerEvent): boolean {
   if (breadboardGroup.visible && !lesson2Anim) {
     // Generous screen-space proximity hit check for small breadboard parts (LED & Resistor)
     // so clicking slightly near them never accidentally selects the underlying breadboard
-    const smallParts = lesson7Group.visible
-      ? [{ obj: servo, radius: 34 }]
+    const smallParts = lesson8Group.visible
+      ? [{ obj: ultrasonicSensor, radius: 34 }, { obj: targetBox, radius: 34 }]
+      : lesson7Group.visible
+        ? [{ obj: servo, radius: 34 }]
       : lesson6Group.visible
         ? [
           { obj: buzzer, radius: 24 },
@@ -2693,8 +3103,10 @@ function checkInteractiveHover(e: PointerEvent): boolean {
       }
     }
 
-    const interactiveTargets = lesson7Group.visible
-      ? [servo, servoLead, wireServoGnd, wireServo5V, wireServoD9]
+    const interactiveTargets = lesson8Group.visible
+      ? [ultrasonicSensor, targetBox, wireUsVcc, wireUsTrig, wireUsEcho, wireUsGnd]
+      : lesson7Group.visible
+        ? [servo, servoLead, wireServoGnd, wireServo5V, wireServoD9]
       : lesson6Group.visible
         ? [buzzer, resBuzzer, wireBuzzerD8, wireBuzzerGnd, breadboard]
         : lesson5Group.visible
@@ -2795,8 +3207,14 @@ function triggerArduinoReset() {
   }
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
+  stopUltrasonicLoop();
   if (activeLesson === 7) {
     resetServoToZero();
+  }
+  if (activeLesson === 8) {
+    usNoObject = false;
+    setUltrasonicDistance(50);
   }
 
   // 3. Highlight void setup()
@@ -2834,6 +3252,8 @@ function triggerArduinoReset() {
     if (isRunning) {
       if (activeLesson === 7) {
         startServoSweep(true);
+      } else if (activeLesson === 8) {
+        startUltrasonicLoop();
       } else {
         startSketchLoop();
       }
@@ -2842,6 +3262,7 @@ function triggerArduinoReset() {
       wireD9Flow.setFlowing(false);
       stopBuzzerCycle();
       stopServoSweep();
+      stopUltrasonicLoop();
       if (activeLesson === 4) setPotentiometerValue(potValue);
       if (activeLesson === 5) setRgbMixedColor(rgbColor.r, rgbColor.g, rgbColor.b);
     }
@@ -2889,6 +3310,15 @@ container.addEventListener('pointerdown', (e) => {
     return;
   }
 
+  if (lesson8Group.visible && targetBox.visible && raycaster.intersectObject(targetBox, true).length > 0) {
+    draggingTargetBox = true;
+    isDragging = false;
+    isPanning = false;
+    container.style.cursor = 'grabbing';
+    prevPointer = { x: e.clientX, y: e.clientY };
+    return;
+  }
+
   if (e.button === 2 || e.button === 1 || e.altKey || e.shiftKey) {
     isPanning = true;
     container.style.cursor = 'grabbing';
@@ -2907,6 +3337,15 @@ window.addEventListener('pointermove', (e) => {
 
   if (isDraggingPot) {
     setPotentiometerValue(potValue + dx * 4);
+    return;
+  }
+
+  if (draggingTargetBox) {
+    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 4.0);
+    const hitPoint = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
+      setUltrasonicDistance(boxXToCm(hitPoint.x));
+    }
     return;
   }
 
@@ -2958,6 +3397,7 @@ window.addEventListener('pointerup', (e) => {
   isDragging = false;
   isPanning = false;
   isDraggingPot = false;
+  draggingTargetBox = false;
   container.style.cursor = '';
 });
 
@@ -2970,6 +3410,7 @@ window.addEventListener('pointercancel', () => {
   isDragging = false;
   isPanning = false;
   isDraggingPot = false;
+  draggingTargetBox = false;
   container.style.cursor = '';
 });
 
@@ -3023,19 +3464,21 @@ function appendSerialLine(text: string) {
 function syncSchematicContent() {
   if (schematicSub) {
     schematicSub.textContent =
-      activeLesson === 7
-        ? 'SWEEP A SERVO'
-        : activeLesson === 6
-          ? 'MAKE A SOUND'
-          : activeLesson === 5
-            ? 'MIX COLOURS'
-            : activeLesson === 4
-              ? 'TURN A KNOB'
-              : activeLesson === 3
-                ? 'PUSH A BUTTON'
-                : activeLesson === 2
-                  ? 'BLINK AN LED'
-                  : 'MEET THE BOARD';
+      activeLesson === 8
+        ? 'MEASURE DISTANCE'
+        : activeLesson === 7
+          ? 'SWEEP A SERVO'
+          : activeLesson === 6
+            ? 'MAKE A SOUND'
+            : activeLesson === 5
+              ? 'MIX COLOURS'
+              : activeLesson === 4
+                ? 'TURN A KNOB'
+                : activeLesson === 3
+                  ? 'PUSH A BUTTON'
+                  : activeLesson === 2
+                    ? 'BLINK AN LED'
+                    : 'MEET THE BOARD';
   }
   if (schematicSvgL1) schematicSvgL1.style.display = activeLesson === 1 ? 'block' : 'none';
   if (schematicSvgL2) schematicSvgL2.style.display = activeLesson === 2 ? 'block' : 'none';
@@ -3048,6 +3491,8 @@ function syncSchematicContent() {
   if (schematicSvgL6) schematicSvgL6.style.display = activeLesson === 6 ? 'block' : 'none';
   const schematicSvgL7 = document.getElementById('schematic-svg-l7');
   if (schematicSvgL7) schematicSvgL7.style.display = activeLesson === 7 ? 'block' : 'none';
+  const schematicSvgL8 = document.getElementById('schematic-svg-l8');
+  if (schematicSvgL8) schematicSvgL8.style.display = activeLesson === 8 ? 'block' : 'none';
 }
 
 function toggleSchematic(force?: boolean) {
@@ -3069,7 +3514,9 @@ let showCurrentFlow = true;
 function toggleCurrentFlow(force?: boolean) {
   showCurrentFlow = force !== undefined ? force : !showCurrentFlow;
   camCurrentFlowBtn?.classList.toggle('active-pill', showCurrentFlow);
-  if (activeLesson === 7) {
+  if (activeLesson === 8) {
+    syncUltrasonicWiresFlow();
+  } else if (activeLesson === 7) {
     syncServoWiresFlow();
   } else if (activeLesson === 6) {
     wireBuzzerD8Flow.setFlowing(showCurrentFlow && buzzerToneActive);
@@ -3096,6 +3543,10 @@ function toggleCurrentFlow(force?: boolean) {
     wireServoGndFlow.setFlowing(false);
     wireServo5VFlow.setFlowing(false);
     wireServoD9Flow.setFlowing(false);
+    wireUsVccFlow.setFlowing(false);
+    wireUsTrigFlow.setFlowing(false);
+    wireUsEchoFlow.setFlowing(false);
+    wireUsGndFlow.setFlowing(false);
   }
   updateCallouts();
 }
@@ -3206,6 +3657,18 @@ document.querySelectorAll('#l7-tags-layer .tag').forEach(tag => {
     else if (k === 'l7-gnd') selectPart(wireServoGnd, 'wireServoGnd');
     else if (k === 'l7-5v') selectPart(wireServo5V, 'wireServo5V');
     else if (k === 'l7-d9') selectPart(wireServoD9, 'wireServoD9');
+  });
+});
+
+document.querySelectorAll('#l8-tags-layer .tag').forEach(tag => {
+  tag.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const k = (tag as HTMLElement).dataset.l8Key;
+    if (k === 'l8-sensor') selectPart(ultrasonicSensor, 'ultrasonic');
+    else if (k === 'l8-box') selectPart(targetBox, 'targetBox');
+    else if (k === 'l8-gnd') selectPart(wireUsVcc, 'wireUsVcc');
+    else if (k === 'l8-trig') selectPart(wireUsTrig, 'wireUsTrig');
+    else if (k === 'l8-echo') selectPart(wireUsEcho, 'wireUsEcho');
   });
 });
 
@@ -3358,10 +3821,10 @@ function setLedState(state: boolean) {
 
 function startSketchLoop() {
   if (blinkInterval) clearTimeout(blinkInterval);
-  if (activeLesson === 3 || activeLesson === 4 || activeLesson === 5 || activeLesson === 6 || activeLesson === 7) return;
+  if (activeLesson === 3 || activeLesson === 4 || activeLesson === 5 || activeLesson === 6 || activeLesson === 7 || activeLesson === 8) return;
   const waitMs = ledState ? onDurationMs : offDurationMs;
   blinkInterval = window.setTimeout(() => {
-    if (!isRunning || activeLesson === 3 || activeLesson === 4 || activeLesson === 5 || activeLesson === 6 || activeLesson === 7) return;
+    if (!isRunning || activeLesson === 3 || activeLesson === 4 || activeLesson === 5 || activeLesson === 6 || activeLesson === 7 || activeLesson === 8) return;
     setLedState(!ledState);
     startSketchLoop();
   }, waitMs);
@@ -3379,6 +3842,7 @@ function stopSketch() {
   wireD9Flow.setFlowing(false);
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
   if (activeLesson === 4) setPotentiometerValue(potValue);
   if (activeLesson === 5) setRgbMixedColor(rgbColor.r, rgbColor.g, rgbColor.b);
   lineHigh?.classList.remove('line-highlight');
@@ -3409,6 +3873,8 @@ btnRunSketch.addEventListener('click', () => {
       startBuzzerCycle();
     } else if (activeLesson === 7) {
       startServoSweep(false);
+    } else if (activeLesson === 8) {
+      startUltrasonicLoop();
     } else {
       setLedState(true);
       startSketchLoop();
@@ -3522,6 +3988,7 @@ lessonBtn1?.addEventListener('click', () => {
   lesson7Group.visible = false;
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
   syncSchematicContent();
   syncSidebarForLesson(1);
 });
@@ -3591,6 +4058,7 @@ lessonBtn2?.addEventListener('click', () => {
   lesson7Group.visible = false;
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
   syncSchematicContent();
   syncSidebarForLesson(2);
 });
@@ -3658,6 +4126,7 @@ lessonBtn3?.addEventListener('click', () => {
   lesson7Group.visible = false;
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
   syncSchematicContent();
   syncSidebarForLesson(3);
 });
@@ -3727,6 +4196,7 @@ document.getElementById('lesson-btn-4')?.addEventListener('click', () => {
   lesson7Group.visible = false;
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
   syncSchematicContent();
   syncSidebarForLesson(4);
 });
@@ -3797,6 +4267,7 @@ document.getElementById('lesson-btn-5')?.addEventListener('click', () => {
   lesson7Group.visible = false;
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
   syncSchematicContent();
   syncSidebarForLesson(5);
 });
@@ -3859,7 +4330,11 @@ document.getElementById('lesson-btn-6')?.addEventListener('click', () => {
   const mL7 = document.getElementById('minimap-l7');
   if (mL7) mL7.style.display = 'none';
   lesson7Group.visible = false;
+  const mL8 = document.getElementById('minimap-l8');
+  if (mL8) mL8.style.display = 'none';
+  lesson8Group.visible = false;
   stopServoSweep();
+  stopUltrasonicLoop();
   syncSchematicContent();
   syncSidebarForLesson(6);
 });
@@ -3869,6 +4344,7 @@ document.getElementById('lesson-btn-7')?.addEventListener('click', () => {
   if (isRunning) stopSketch();
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
   activeLesson = 7;
   activePreset = 'servo';
   document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('active'));
@@ -3924,8 +4400,82 @@ document.getElementById('lesson-btn-7')?.addEventListener('click', () => {
   if (mL6) mL6.style.display = 'none';
   const mL7 = document.getElementById('minimap-l7');
   if (mL7) mL7.style.display = 'block';
+  const mL8 = document.getElementById('minimap-l8');
+  if (mL8) mL8.style.display = 'none';
+  lesson8Group.visible = false;
+  stopUltrasonicLoop();
   syncSchematicContent();
   syncSidebarForLesson(7);
+});
+
+document.getElementById('lesson-btn-8')?.addEventListener('click', () => {
+  if (activeLesson === 8) return;
+  if (isRunning) stopSketch();
+  stopBuzzerCycle();
+  stopServoSweep();
+  stopUltrasonicLoop();
+  activeLesson = 8;
+  activePreset = 'ultrasonic';
+  document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('lesson-btn-8')?.classList.add('active');
+  selectPart(null);
+  breadboardGroup.visible = true;
+  breadboard.visible = false;
+  lesson3Group.visible = false;
+  lesson4Group.visible = false;
+  lesson5Group.visible = false;
+  lesson6Group.visible = false;
+  lesson7Group.visible = false;
+  lesson8Group.visible = true;
+  resistor.visible = false;
+  led5mm.visible = false;
+  wireD13.visible = false;
+  wireGnd.visible = false;
+  isPushButtonDown = false;
+  if (blinkInterval) { clearTimeout(blinkInterval); blinkInterval = null; }
+  lesson2Anim = null;
+  lessonAttachAnim = { lesson: 8, startTime: performance.now() };
+  ultrasonicSensor.visible = false;
+  targetBox.visible = false;
+  wireUsVcc.visible = false;
+  wireUsTrig.visible = false;
+  wireUsEcho.visible = false;
+  wireUsGnd.visible = false;
+  setWireDrawProgress(wireUsVcc, 0);
+  setWireDrawProgress(wireUsTrig, 0);
+  setWireDrawProgress(wireUsEcho, 0);
+  setWireDrawProgress(wireUsGnd, 0);
+  setUltrasonicDistance(usDistanceCm);
+  document.querySelectorAll('.l8-card').forEach(c => c.classList.add('l2-hidden'));
+  gridMat.uniforms.center.value.set(56, 0);
+  gridMat.uniforms.inner.value = 80.0;
+  gridMat.uniforms.outer.value = 230.0;
+  shadowLight.target.position.set(56, 0, 0);
+  const p = cameraPresets.ultrasonic;
+  animateCameraTo({
+    target: p.target,
+    zoom: getPresetZoom('ultrasonic'),
+    azimuth: p.azimuth,
+    elevation: urlParams.get('view') === 'top' ? 88 * DEG2RAD : p.elevation
+  }, 750);
+  const bEl = document.getElementById('badge-breadboard');
+  if (bEl) bEl.style.display = 'none';
+  const mBb = document.getElementById('minimap-bb');
+  if (mBb) mBb.style.display = 'none';
+  const mL3 = document.getElementById('minimap-l3');
+  if (mL3) mL3.style.display = 'none';
+  const mL4 = document.getElementById('minimap-l4');
+  if (mL4) mL4.style.display = 'none';
+  const mL5 = document.getElementById('minimap-l5');
+  if (mL5) mL5.style.display = 'none';
+  const mL6 = document.getElementById('minimap-l6');
+  if (mL6) mL6.style.display = 'none';
+  const mL7 = document.getElementById('minimap-l7');
+  if (mL7) mL7.style.display = 'none';
+  const mL8 = document.getElementById('minimap-l8');
+  if (mL8) mL8.style.display = 'block';
+  syncSchematicContent();
+  syncSidebarForLesson(8);
 });
 
 // 13. Animation Render Loop
@@ -3995,7 +4545,7 @@ function animate() {
     const elapsed = performance.now() - lessonAttachAnim.startTime;
     const easeOut = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 
-    if (lessonAttachAnim.lesson !== 7) {
+    if (lessonAttachAnim.lesson !== 7 && lessonAttachAnim.lesson !== 8) {
       const bbT = easeOut(elapsed / 420);
       breadboard.position.y = THREE.MathUtils.lerp(14, -4.0, bbT);
       breadboard.scale.setScalar(THREE.MathUtils.lerp(0.86, 1.0, bbT));
@@ -4041,6 +4591,42 @@ function animate() {
         setWireDrawProgress(wireD2, 1);
         lessonAttachAnim = null;
       }
+    } else if (lessonAttachAnim.lesson === 8) {
+      if (elapsed >= 160) {
+        ultrasonicSensor.visible = true;
+        const t = easeOut((elapsed - 160) / 260);
+        ultrasonicSensor.position.y = ultrasonicPos.y + THREE.MathUtils.lerp(18, 0, t);
+      }
+      if (elapsed >= 280) {
+        targetBox.visible = !usNoObject;
+      }
+      if (elapsed >= 380) {
+        wireUsVcc.visible = true;
+        setWireDrawProgress(wireUsVcc, easeOut((elapsed - 380) / 300));
+      }
+      if (elapsed >= 480) {
+        wireUsTrig.visible = true;
+        setWireDrawProgress(wireUsTrig, easeOut((elapsed - 480) / 300));
+      }
+      if (elapsed >= 580) {
+        wireUsEcho.visible = true;
+        setWireDrawProgress(wireUsEcho, easeOut((elapsed - 580) / 300));
+      }
+      if (elapsed >= 680) {
+        wireUsGnd.visible = true;
+        setWireDrawProgress(wireUsGnd, easeOut((elapsed - 680) / 300));
+      }
+      if (elapsed >= 760) {
+        document.querySelectorAll('.l8-card').forEach(c => c.classList.remove('l2-hidden'));
+      }
+      if (elapsed >= 1020) {
+        ultrasonicSensor.position.y = ultrasonicPos.y;
+        setWireDrawProgress(wireUsVcc, 1);
+        setWireDrawProgress(wireUsTrig, 1);
+        setWireDrawProgress(wireUsEcho, 1);
+        setWireDrawProgress(wireUsGnd, 1);
+        lessonAttachAnim = null;
+      }
     } else if (lessonAttachAnim.lesson === 4) {
       if (elapsed >= 220) {
         resistor.visible = true;
@@ -4081,6 +4667,42 @@ function animate() {
         setWireDrawProgress(wirePotGnd, 1);
         setWireDrawProgress(wirePotA0, 1);
         setWireDrawProgress(wireD9, 1);
+        lessonAttachAnim = null;
+      }
+    } else if (lessonAttachAnim.lesson === 8) {
+      if (elapsed >= 160) {
+        ultrasonicSensor.visible = true;
+        const t = easeOut((elapsed - 160) / 260);
+        ultrasonicSensor.position.y = ultrasonicPos.y + THREE.MathUtils.lerp(18, 0, t);
+      }
+      if (elapsed >= 280) {
+        targetBox.visible = !usNoObject;
+      }
+      if (elapsed >= 380) {
+        wireUsVcc.visible = true;
+        setWireDrawProgress(wireUsVcc, easeOut((elapsed - 380) / 300));
+      }
+      if (elapsed >= 480) {
+        wireUsTrig.visible = true;
+        setWireDrawProgress(wireUsTrig, easeOut((elapsed - 480) / 300));
+      }
+      if (elapsed >= 580) {
+        wireUsEcho.visible = true;
+        setWireDrawProgress(wireUsEcho, easeOut((elapsed - 580) / 300));
+      }
+      if (elapsed >= 680) {
+        wireUsGnd.visible = true;
+        setWireDrawProgress(wireUsGnd, easeOut((elapsed - 680) / 300));
+      }
+      if (elapsed >= 760) {
+        document.querySelectorAll('.l8-card').forEach(c => c.classList.remove('l2-hidden'));
+      }
+      if (elapsed >= 1020) {
+        ultrasonicSensor.position.y = ultrasonicPos.y;
+        setWireDrawProgress(wireUsVcc, 1);
+        setWireDrawProgress(wireUsTrig, 1);
+        setWireDrawProgress(wireUsEcho, 1);
+        setWireDrawProgress(wireUsGnd, 1);
         lessonAttachAnim = null;
       }
     } else if (lessonAttachAnim.lesson === 5) {
@@ -4128,6 +4750,42 @@ function animate() {
         setWireDrawProgress(wireRgbGnd, 1);
         lessonAttachAnim = null;
       }
+    } else if (lessonAttachAnim.lesson === 8) {
+      if (elapsed >= 160) {
+        ultrasonicSensor.visible = true;
+        const t = easeOut((elapsed - 160) / 260);
+        ultrasonicSensor.position.y = ultrasonicPos.y + THREE.MathUtils.lerp(18, 0, t);
+      }
+      if (elapsed >= 280) {
+        targetBox.visible = !usNoObject;
+      }
+      if (elapsed >= 380) {
+        wireUsVcc.visible = true;
+        setWireDrawProgress(wireUsVcc, easeOut((elapsed - 380) / 300));
+      }
+      if (elapsed >= 480) {
+        wireUsTrig.visible = true;
+        setWireDrawProgress(wireUsTrig, easeOut((elapsed - 480) / 300));
+      }
+      if (elapsed >= 580) {
+        wireUsEcho.visible = true;
+        setWireDrawProgress(wireUsEcho, easeOut((elapsed - 580) / 300));
+      }
+      if (elapsed >= 680) {
+        wireUsGnd.visible = true;
+        setWireDrawProgress(wireUsGnd, easeOut((elapsed - 680) / 300));
+      }
+      if (elapsed >= 760) {
+        document.querySelectorAll('.l8-card').forEach(c => c.classList.remove('l2-hidden'));
+      }
+      if (elapsed >= 1020) {
+        ultrasonicSensor.position.y = ultrasonicPos.y;
+        setWireDrawProgress(wireUsVcc, 1);
+        setWireDrawProgress(wireUsTrig, 1);
+        setWireDrawProgress(wireUsEcho, 1);
+        setWireDrawProgress(wireUsGnd, 1);
+        lessonAttachAnim = null;
+      }
     } else if (lessonAttachAnim.lesson === 6) {
       if (elapsed >= 220) {
         resBuzzer.visible = true;
@@ -4159,6 +4817,42 @@ function animate() {
         setWireDrawProgress(wireBuzzerGnd, 1);
         lessonAttachAnim = null;
       }
+    } else if (lessonAttachAnim.lesson === 8) {
+      if (elapsed >= 160) {
+        ultrasonicSensor.visible = true;
+        const t = easeOut((elapsed - 160) / 260);
+        ultrasonicSensor.position.y = ultrasonicPos.y + THREE.MathUtils.lerp(18, 0, t);
+      }
+      if (elapsed >= 280) {
+        targetBox.visible = !usNoObject;
+      }
+      if (elapsed >= 380) {
+        wireUsVcc.visible = true;
+        setWireDrawProgress(wireUsVcc, easeOut((elapsed - 380) / 300));
+      }
+      if (elapsed >= 480) {
+        wireUsTrig.visible = true;
+        setWireDrawProgress(wireUsTrig, easeOut((elapsed - 480) / 300));
+      }
+      if (elapsed >= 580) {
+        wireUsEcho.visible = true;
+        setWireDrawProgress(wireUsEcho, easeOut((elapsed - 580) / 300));
+      }
+      if (elapsed >= 680) {
+        wireUsGnd.visible = true;
+        setWireDrawProgress(wireUsGnd, easeOut((elapsed - 680) / 300));
+      }
+      if (elapsed >= 760) {
+        document.querySelectorAll('.l8-card').forEach(c => c.classList.remove('l2-hidden'));
+      }
+      if (elapsed >= 1020) {
+        ultrasonicSensor.position.y = ultrasonicPos.y;
+        setWireDrawProgress(wireUsVcc, 1);
+        setWireDrawProgress(wireUsTrig, 1);
+        setWireDrawProgress(wireUsEcho, 1);
+        setWireDrawProgress(wireUsGnd, 1);
+        lessonAttachAnim = null;
+      }
     } else if (lessonAttachAnim.lesson === 7) {
       if (elapsed >= 200) {
         servo.visible = true;
@@ -4188,6 +4882,42 @@ function animate() {
         setWireDrawProgress(wireServoGnd, 1);
         setWireDrawProgress(wireServo5V, 1);
         setWireDrawProgress(wireServoD9, 1);
+        lessonAttachAnim = null;
+      }
+    } else if (lessonAttachAnim.lesson === 8) {
+      if (elapsed >= 160) {
+        ultrasonicSensor.visible = true;
+        const t = easeOut((elapsed - 160) / 260);
+        ultrasonicSensor.position.y = ultrasonicPos.y + THREE.MathUtils.lerp(18, 0, t);
+      }
+      if (elapsed >= 280) {
+        targetBox.visible = !usNoObject;
+      }
+      if (elapsed >= 380) {
+        wireUsVcc.visible = true;
+        setWireDrawProgress(wireUsVcc, easeOut((elapsed - 380) / 300));
+      }
+      if (elapsed >= 480) {
+        wireUsTrig.visible = true;
+        setWireDrawProgress(wireUsTrig, easeOut((elapsed - 480) / 300));
+      }
+      if (elapsed >= 580) {
+        wireUsEcho.visible = true;
+        setWireDrawProgress(wireUsEcho, easeOut((elapsed - 580) / 300));
+      }
+      if (elapsed >= 680) {
+        wireUsGnd.visible = true;
+        setWireDrawProgress(wireUsGnd, easeOut((elapsed - 680) / 300));
+      }
+      if (elapsed >= 760) {
+        document.querySelectorAll('.l8-card').forEach(c => c.classList.remove('l2-hidden'));
+      }
+      if (elapsed >= 1020) {
+        ultrasonicSensor.position.y = ultrasonicPos.y;
+        setWireDrawProgress(wireUsVcc, 1);
+        setWireDrawProgress(wireUsTrig, 1);
+        setWireDrawProgress(wireUsEcho, 1);
+        setWireDrawProgress(wireUsGnd, 1);
         lessonAttachAnim = null;
       }
     }
@@ -4253,7 +4983,7 @@ function animate() {
   // Smooth mechanical spring lift for hovered/selected Uno & breadboard components (+4.5 mm)
   liftableParts.forEach(part => {
     if ((lesson2Anim || lessonAttachAnim) && workbenchLiftables.has(part)) return;
-    if (lessonAttachAnim && (part === pushButton || part === pullDownResistor || part === potentiometer || part === rgbLed || part === resRgbRed || part === buzzer || part === resBuzzer || part === servo || part === servoLead || part === wire5V || part === wireD2 || part === wirePot5V || part === wirePotA0 || part === wirePotGnd || part === wireD9 || part === wireRgbRed || part === wireRgbGreen || part === wireRgbBlue || part === wireRgbGnd || part === wireBuzzerD8 || part === wireBuzzerGnd || part === wireServoGnd || part === wireServo5V || part === wireServoD9)) return;
+    if (lessonAttachAnim && (part === pushButton || part === pullDownResistor || part === potentiometer || part === rgbLed || part === resRgbRed || part === buzzer || part === resBuzzer || part === servo || part === servoLead || part === ultrasonicSensor || part === targetBox || part === wire5V || part === wireD2 || part === wirePot5V || part === wirePotA0 || part === wirePotGnd || part === wireD9 || part === wireRgbRed || part === wireRgbGreen || part === wireRgbBlue || part === wireRgbGnd || part === wireBuzzerD8 || part === wireBuzzerGnd || part === wireServoGnd || part === wireServo5V || part === wireServoD9 || part === wireUsVcc || part === wireUsTrig || part === wireUsEcho || part === wireUsGnd)) return;
     if (resistorSwapAnim && part === resistor) return;
     const cur = part.userData.currentLift || 0;
     const target = (part === selectedPart) ? (part.userData.liftAmount ?? 4.5) : (part.userData.targetLift || 0);
@@ -4310,6 +5040,45 @@ function animate() {
       wireServo5VFlow.update(time);
       wireServoD9Flow.update(time);
     }
+    if (lesson8Group.visible) {
+      wireUsVccFlow.update(time);
+      wireUsTrigFlow.update(time);
+      wireUsEchoFlow.update(time);
+      wireUsGndFlow.update(time);
+    }
+  }
+  if (lesson8Group.visible && isRunning) {
+    const nowMs = performance.now();
+    const dt = Math.min(0.05, Math.max(0, (nowMs - (usLastAnimTime ?? nowMs)) / 1000));
+    usLastAnimTime = nowMs;
+    if (usAutoDrive && !usNoObject && !draggingTargetBox) {
+      usAutoDriveFloat += usAutoDriveDir * 32 * dt;
+      if (usAutoDriveFloat >= 180) {
+        usAutoDriveFloat = 180;
+        usAutoDriveDir = -1;
+      } else if (usAutoDriveFloat <= 8) {
+        usAutoDriveFloat = 8;
+        usAutoDriveDir = 1;
+      }
+      setUltrasonicDistance(usAutoDriveFloat);
+    }
+    const cycleDurationSec = 1.6;
+    usWavePhase += dt / cycleDurationSec;
+    if (usWavePhase >= 1) {
+      usWavePhase = usWavePhase % 1;
+      usCycleTargetCm = usDistanceCm;
+      usCycleNoObject = usNoObject;
+      const { measuredCmText } = getUltrasonicReadings();
+      appendSerialLine(measuredCmText);
+    }
+    const boxFrontLocalX = cmToBoxX(usCycleTargetCm) - 6.0 - ultrasonicPos.x;
+    setUltrasonicWaves(ultrasonicSensor, true, usWavePhase, boxFrontLocalX, !usCycleNoObject);
+    document.getElementById('line-l8-trig')?.classList.toggle('line-highlight', usWavePhase < 0.16);
+    document.getElementById('line-l8-echo')?.classList.toggle('line-highlight', usWavePhase >= 0.16 && usWavePhase < 0.84);
+    document.getElementById('line-l8-print')?.classList.toggle('line-highlight', usWavePhase >= 0.84);
+    syncUltrasonicChallengeUI();
+  } else {
+    setUltrasonicWaves(ultrasonicSensor, false, 0, 50, false);
   }
   if (lesson7Group.visible && isRunning && servoSweeping) {
     const nowMs = performance.now();
@@ -4347,6 +5116,38 @@ if (testRotate) {
 const testZoom = urlParams.get('zoom');
 if (testZoom) {
   cameraView.zoom = parseFloat(testZoom);
+  updateCamera();
+}
+if (urlParams.get('view') === 'top') {
+  cameraView.elevation = 88 * DEG2RAD;
+  updateCamera();
+}
+if (urlParams.get('preview') === 'hcsr04') {
+  unoBoard.visible = false;
+  breadboardGroup.visible = false;
+  document.querySelectorAll('.callout-card, .tag, .minimap-card, .camera-toolbar, .side-rail, .bottom-carousel-bar, .right-panel').forEach(el => {
+    (el as HTMLElement).style.display = 'none';
+  });
+  const soloSensor = buildUltrasonicSensor().group;
+  soloSensor.position.set(0, -12, 0);
+  scene.add(soloSensor);
+
+  const angle = urlParams.get('angle') || 'iso';
+  cameraView.target.set(0, 0, 0);
+  cameraView.zoom = 13.5;
+  if (angle === 'front') {
+    cameraView.azimuth = 90 * DEG2RAD;
+    cameraView.elevation = 8 * DEG2RAD;
+  } else if (angle === 'back') {
+    cameraView.azimuth = -90 * DEG2RAD;
+    cameraView.elevation = 8 * DEG2RAD;
+  } else if (angle === 'side') {
+    cameraView.azimuth = 0 * DEG2RAD;
+    cameraView.elevation = 10 * DEG2RAD;
+  } else {
+    cameraView.azimuth = 45 * DEG2RAD;
+    cameraView.elevation = 28 * DEG2RAD;
+  }
   updateCamera();
 }
 const testSelectKey = urlParams.get('select');
@@ -4456,6 +5257,7 @@ if (testLesson === '2') {
   lesson7Group.visible = false;
   stopBuzzerCycle();
   stopServoSweep();
+  stopUltrasonicLoop();
   syncSchematicContent();
   syncSidebarForLesson(2);
 }

@@ -16,3 +16,4 @@ export * from './potentiometer';
 export * from './rgbLed';
 export * from './buzzer';
 export * from './servo';
+export * from './ultrasonic';
