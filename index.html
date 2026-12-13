@@ -160,7 +160,7 @@
                 <div class="progress-bar-fill" id="basics-fill" style="width: 6.25%;"></div>
               </div>
             </div>
-            <span class="progress-ratio" id="basics-ratio">1/6</span>
+            <span class="progress-ratio" id="basics-ratio">1/7</span>
           </div>
 
           <!-- Live Clock Widget -->
@@ -583,6 +583,57 @@
                 <span class="callout-card-desc">Limits current from<br />pin D8 safely.</span>
               </div>
             </div>
+
+            <!-- Lesson 7 Callout Cards -->
+            <div class="callout-card l7-card" id="card-l7-gnd" style="display: none;">
+              <div class="callout-card-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.1" fill="none">
+                  <line x1="12" y1="3" x2="12" y2="12"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <line x1="8" y1="16" x2="16" y2="16"></line>
+                  <line x1="11" y1="20" x2="13" y2="20"></line>
+                </svg>
+              </div>
+              <div class="callout-card-content">
+                <strong class="callout-card-title">BROWN WIRE · GND</strong>
+                <span class="callout-card-desc">Arduino GND directly to<br />servo brown pin.</span>
+              </div>
+            </div>
+            <div class="callout-card l7-card" id="card-l7-5v" style="display: none;">
+              <div class="callout-card-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.1" fill="none">
+                  <path d="M13 2L4 14h7l-1 8 9-12h-7z"></path>
+                </svg>
+              </div>
+              <div class="callout-card-content">
+                <strong class="callout-card-title">RED WIRE · 5V</strong>
+                <span class="callout-card-desc">Arduino 5V directly to<br />servo red pin.</span>
+              </div>
+            </div>
+            <div class="callout-card l7-card" id="card-l7-d9" style="display: none;">
+              <div class="callout-card-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.1" fill="none">
+                  <path d="M4 16c4-10 12-10 16 0"></path>
+                </svg>
+              </div>
+              <div class="callout-card-content">
+                <strong class="callout-card-title">ORANGE WIRE · D9</strong>
+                <span class="callout-card-desc">Arduino D9 directly to<br />servo orange signal pin.</span>
+              </div>
+            </div>
+            <div class="callout-card l7-card" id="card-l7-servo" style="display: none;">
+              <div class="callout-card-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.1" fill="none">
+                  <rect x="4" y="9" width="16" height="10" rx="2"></rect>
+                  <circle cx="9" cy="9" r="3"></circle>
+                  <line x1="9" y1="6" x2="18" y2="3"></line>
+                </svg>
+              </div>
+              <div class="callout-card-content">
+                <strong class="callout-card-title">SG90 MICRO SERVO</strong>
+                <span class="callout-card-desc">Click to set angle (0°–180°)<br />or adjust sweep speed.</span>
+              </div>
+            </div>
           </div>
 
           <!-- Compact Floating Tags (Active when board is rotated or zoomed) -->
@@ -635,6 +686,15 @@
             <button class="tag" data-l6-key="l6-d8" id="tag-l6-d8"><span>PIN 8</span></button>
             <button class="tag" data-l6-key="l6-buzzer" id="tag-l6-buzzer"><span>PASSIVE BUZZER</span></button>
             <button class="tag" data-l6-key="l6-resistor" id="tag-l6-resistor"><span>100 Ω RESISTOR</span></button>
+          </div>
+
+          <!-- Lesson 7 Compact Floating Tags -->
+          <div class="tags" id="l7-tags-layer" style="display: none;">
+            <button class="tag" data-l7-key="l7-gnd" id="tag-l7-gnd"><span>GND (BROWN)</span></button>
+            <button class="tag" data-l7-key="l7-5v" id="tag-l7-5v"><span>5V (RED)</span></button>
+            <button class="tag" data-l7-key="l7-d9" id="tag-l7-d9"><span>PIN ~9 (ORANGE)</span></button>
+            <button class="tag" data-l7-key="l7-servo" id="tag-l7-servo"><span>SG90 SERVO</span></button>
+            <div class="tag" id="tag-l7-angle" style="background:#18213d;color:#fdf8ef;border-color:#18213d;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;pointer-events:none;"><span>0°</span></div>
           </div>
 
           <!-- Component Inspector Card (Top Corner on click) -->
@@ -855,6 +915,35 @@
                 <line x1="251" y1="96" x2="261" y2="96" stroke="#18213d" stroke-width="1.5" stroke-linecap="round" />
               </svg>
 
+              <!-- Lesson 7 Schematic: 5V / D9 / GND -> SG90 Micro Servo -->
+              <svg id="schematic-svg-l7" class="schematic-svg" viewBox="0 0 290 124" style="display: none;">
+                <rect x="8" y="14" width="76" height="96" rx="6" fill="#f7f4ec" stroke="#18213d" stroke-width="1.8" />
+                <text x="46" y="34" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="11" fill="#18213d" letter-spacing="0.06em">ARDUINO</text>
+                <text x="76" y="50" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="10" fill="#d64a3a">5V</text>
+                <text x="76" y="72" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="10" fill="#d97706">~D9</text>
+                <text x="76" y="96" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="10" fill="#5c6066">GND</text>
+
+                <!-- 5V Red Wire -->
+                <line class="schematic-wire" x1="84" y1="46" x2="188" y2="46" stroke="#d64a3a" stroke-width="1.7" />
+                <text x="134" y="40" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="8" fill="#d64a3a">RED · 5V</text>
+
+                <!-- D9 Orange Signal Wire -->
+                <line class="schematic-wire" x1="84" y1="68" x2="188" y2="68" stroke="#f0a53a" stroke-width="1.7" />
+                <text id="schematic-l7-angle" x="134" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" fill="#18213d">0°</text>
+
+                <!-- GND Brown Wire -->
+                <line class="schematic-wire" x1="84" y1="92" x2="188" y2="92" stroke="#7a5034" stroke-width="1.7" />
+                <text x="134" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="8" fill="#7a5034">BROWN · GND</text>
+
+                <!-- SG90 Servo Box -->
+                <rect x="188" y="34" width="76" height="70" rx="6" fill="#e6f2fc" stroke="#18213d" stroke-width="1.7" />
+                <text x="226" y="54" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="800" font-size="10" fill="#18213d">SG90</text>
+                <text x="226" y="67" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="8.5" fill="#5c6066">SERVO</text>
+                <circle cx="226" cy="84" r="9" fill="#fdfaf3" stroke="#18213d" stroke-width="1.4" />
+                <line id="schematic-l7-horn" x1="226" y1="84" x2="235" y2="84" stroke="#00a8ad" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="226" cy="84" r="2" fill="#18213d" />
+              </svg>
+
               <svg id="schematic-svg-l1" class="schematic-svg" viewBox="0 0 290 112" style="display: none;">
                 <!-- Arduino D13 Box -->
                 <rect x="12" y="16" width="76" height="48" rx="6" fill="#fdfaf3" stroke="#18213d" stroke-width="1.8" />
@@ -1023,6 +1112,17 @@
                   <path d="M36,30 Q60,18 86,32" fill="none" stroke="#262a33" stroke-width="1.3" stroke-linecap="round" />
                   <circle cx="83" cy="31" r="4" fill="#1e222a" stroke="#18213d" stroke-width="0.9" />
                   <circle cx="83" cy="31" r="1.2" fill="#0b0d12" />
+                </g>
+                <!-- Lesson 7: Direct GND/5V/D9 Wires & SG90 Servo beside Arduino (no breadboard) -->
+                <g id="minimap-l7" style="display: none;">
+                  <path d="M34,44 Q50,52 62,40" fill="none" stroke="#7a5034" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M30,44 Q48,50 62,42" fill="none" stroke="#d64a3a" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M40,28 Q52,32 62,44" fill="none" stroke="#f0a53a" stroke-width="1.3" stroke-linecap="round" />
+                  <rect x="61" y="38" width="7" height="8" rx="1" fill="#1b1f29" stroke="#18213d" stroke-width="0.6" />
+                  <path d="M68,42 Q76,42 82,34" fill="none" stroke="#d64a3a" stroke-width="1.3" stroke-linecap="round" />
+                  <rect x="78" y="21" width="11" height="16" rx="1.5" fill="#1f5fbf" stroke="#18213d" stroke-width="0.9" />
+                  <circle cx="83.5" cy="26" r="2.4" fill="#f8fafc" stroke="#18213d" stroke-width="0.6" />
+                  <line x1="83.5" y1="26" x2="90" y2="23" stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round" />
                 </g>
               </g>
               <!-- Active Focus Frame -->
@@ -1324,9 +1424,16 @@
           </svg>
         </div>
 
-        <div class="carousel-track">
+        <div class="carousel-viewport">
+          <button class="carousel-nav-btn carousel-prev-btn" id="carousel-prev-btn" title="Previous lessons" style="display: none;">
+            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+
+          <div class="carousel-track" id="carousel-track">
           <!-- Lesson 1 (Active) -->
-          <div class="lesson-card active" id="lesson-btn-1">
+          <div class="lesson-card active is-completed" id="lesson-btn-1">
             <div class="lesson-thumb">
               <svg viewBox="0 0 64 46" class="thumb-iso-svg">
                 <!-- Isometric Arduino Uno -->
@@ -1352,6 +1459,9 @@
                 <!-- Pin headers -->
                 <polygon points="34,11 52,21 55,19 37,9" fill="#1f2229" stroke="#18213d" stroke-width="1.2" />
                 <polygon points="18,26 32,34 34,32 20,24" fill="#1f2229" stroke="#18213d" stroke-width="1.2" />
+                <!-- On-board L LED (blinks on hover/active) -->
+                <circle class="thumb-uno-led" cx="35.5" cy="14.5" r="2.1" fill="#f59e0b" stroke="#18213d" stroke-width="0.8" />
+                <circle cx="44" cy="20.5" r="1.5" fill="#22c55e" />
               </svg>
             </div>
             <span class="lesson-name">1. MEET THE<br />BOARD</span>
@@ -1362,13 +1472,15 @@
           <div class="lesson-card" id="lesson-btn-2">
             <div class="lesson-thumb">
               <svg viewBox="0 0 36 48" class="thumb-iso-svg">
+                <!-- Blinking Glow Halo -->
+                <circle class="thumb-led-glow" cx="18" cy="15" r="13" fill="#ef4444" opacity="0" />
                 <!-- Red LED Legs -->
                 <line x1="15" y1="28" x2="15" y2="44" stroke="#2c3444" stroke-width="2.4" stroke-linecap="round" />
                 <line x1="21" y1="28" x2="21" y2="42" stroke="#2c3444" stroke-width="2.4" stroke-linecap="round" />
                 <!-- LED Rim -->
                 <ellipse cx="18" cy="27" rx="8.5" ry="3.2" fill="#b91c1c" stroke="#18213d" stroke-width="1.6" />
                 <!-- LED Dome -->
-                <path d="M11,26 L11,13 A7,7 0 0,1 25,13 L25,26 Z" fill="#ef4444" stroke="#18213d" stroke-width="1.6"
+                <path class="thumb-led-dome" d="M11,26 L11,13 A7,7 0 0,1 25,13 L25,26 Z" fill="#ef4444" stroke="#18213d" stroke-width="1.6"
                   stroke-linejoin="round" />
                 <path d="M14,12 A4,4 0 0,1 18,9" fill="none" stroke="#fca5a5" stroke-width="1.6"
                   stroke-linecap="round" />
@@ -1401,11 +1513,13 @@
                 <circle cx="14.8" cy="24" r="1.1" fill="#262a33" />
                 <circle cx="33.2" cy="24" r="1.1" fill="#262a33" />
                 <circle cx="24" cy="28.8" r="1.1" fill="#262a33" />
-                <!-- Rounded Coral-Red Dome Cap -->
-                <path d="M16.5,23.5 L16.5,19.5 A7.5,5.5 0 0,1 31.5,19.5 L31.5,23.5 A7.5,4.2 0 0,1 16.5,23.5 Z"
-                  fill="#df5344" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" />
-                <path d="M19,18.2 A4.5,2.5 0 0,1 24,16.5" fill="none" stroke="#fca5a5" stroke-width="1.4"
-                  stroke-linecap="round" />
+                <!-- Rounded Coral-Red Dome Cap (presses on hover/active) -->
+                <g class="thumb-btn-cap">
+                  <path d="M16.5,23.5 L16.5,19.5 A7.5,5.5 0 0,1 31.5,19.5 L31.5,23.5 A7.5,4.2 0 0,1 16.5,23.5 Z"
+                    fill="#df5344" stroke="#18213d" stroke-width="1.5" stroke-linejoin="round" />
+                  <path d="M19,18.2 A4.5,2.5 0 0,1 24,16.5" fill="none" stroke="#fca5a5" stroke-width="1.4"
+                    stroke-linecap="round" />
+                </g>
               </svg>
             </div>
             <span class="lesson-name">3. PUSH A BUTTON</span>
@@ -1431,7 +1545,7 @@
                 <path d="M12,24 L12,12 A10,5.5 0 0,0 32,12 L32,24 A10,5.5 0 0,1 12,24 Z" fill="#1e293b" stroke="#18213d"
                   stroke-width="1.6" stroke-linejoin="round" />
                 <ellipse cx="22" cy="12" rx="10" ry="5.5" fill="#334155" stroke="#18213d" stroke-width="1.6" />
-                <line x1="22" y1="12" x2="28" y2="9" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" />
+                <line class="thumb-pot-pointer" x1="22" y1="12" x2="28" y2="9" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" />
               </svg>
             </div>
             <span class="lesson-name">4. TURN A KNOB</span>
@@ -1447,9 +1561,9 @@
                 <path d="M18,28 L17,45" stroke="#2c3444" stroke-width="2.1" stroke-linecap="round" />
                 <path d="M22,28 L23,45" stroke="#2c3444" stroke-width="2.1" stroke-linecap="round" />
                 <path d="M26,27 L30,43" stroke="#2c3444" stroke-width="2.1" stroke-linecap="round" />
-                <!-- Rim & Purple Dome -->
-                <ellipse cx="20" cy="27" rx="9" ry="3.2" fill="#7c3aed" stroke="#18213d" stroke-width="1.6" />
-                <path d="M13,26 L13,13 A7,7 0 0,1 27,13 L27,26 Z" fill="#a855f7" stroke="#18213d" stroke-width="1.6"
+                <!-- Rim & Colour-Mixing Dome -->
+                <ellipse class="thumb-rgb-rim" cx="20" cy="27" rx="9" ry="3.2" fill="#7c3aed" stroke="#18213d" stroke-width="1.6" />
+                <path class="thumb-rgb-dome" d="M13,26 L13,13 A7,7 0 0,1 27,13 L27,26 Z" fill="#a855f7" stroke="#18213d" stroke-width="1.6"
                   stroke-linejoin="round" />
                 <path d="M16,12 A4,4 0 0,1 20,9" fill="none" stroke="#e9d5ff" stroke-width="1.6"
                   stroke-linecap="round" />
@@ -1474,13 +1588,65 @@
                 <!-- + Mark -->
                 <line x1="14" y1="20" x2="17" y2="20" stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round" />
                 <line x1="15.5" y1="18.6" x2="15.5" y2="21.4" stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round" />
+                <!-- Expanding Sound Waves (on hover/active) -->
+                <ellipse class="thumb-buzz-wave1" cx="23" cy="14" rx="5.5" ry="2.4" fill="none" stroke="#00a8ad" stroke-width="1.4" opacity="0" />
+                <ellipse class="thumb-buzz-wave2" cx="23" cy="10" rx="8.5" ry="3.5" fill="none" stroke="#00a8ad" stroke-width="1.2" opacity="0" />
               </svg>
             </div>
             <span class="lesson-name">6. MAKE A SOUND</span>
             <span class="arrow-indicator">›</span>
           </div>
 
-          <button class="carousel-next-btn" title="Next lessons">
+          <!-- Lesson 7 -->
+          <div class="lesson-card" id="lesson-btn-7">
+            <div class="lesson-thumb">
+              <svg viewBox="0 0 56 48" class="thumb-iso-svg">
+                <!-- Subtle Sweep Motion Arc & Arrows -->
+                <path d="M 33,6.5 A 15,7.5 0 0,1 48,15.5" fill="none" stroke="#00a8ad" stroke-width="1.3" stroke-dasharray="2.4 2" stroke-linecap="round" />
+                <polyline points="45.5,15.2 48.2,15.8 48.5,13" fill="none" stroke="#00a8ad" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- 3-Wire Ribbon Lead -->
+                <path d="M 15,34 Q 8,36 6,43" fill="none" stroke="#7a5034" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M 16,35 Q 9,37 8,44" fill="none" stroke="#d64a3a" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M 17,36 Q 11,38 10,45" fill="none" stroke="#f0a53a" stroke-width="1.5" stroke-linecap="round" />
+                <!-- Isometric SG90 Body: Left Face, Right Face, Top Face -->
+                <polygon points="15,21 26,27 26,42 15,36" fill="#184b99" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
+                <polygon points="26,27 39,20 39,35 26,42" fill="#256bd1" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
+                <polygon points="15,21 28,14 39,20 26,27" fill="#327be6" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
+                <!-- Thin Seam Line & Dark SG90 Side Label -->
+                <polyline points="15,32 26,38 39,31" fill="none" stroke="#133875" stroke-width="1" />
+                <polygon points="28,28.5 37,23.6 37,30.2 28,35.1" fill="#141b2d" stroke="#18213d" stroke-width="0.7" stroke-linejoin="round" />
+                <line x1="29.5" y1="30.5" x2="35.2" y2="27.4" stroke="#f8fafc" stroke-width="1.1" stroke-linecap="round" />
+                <line x1="30.2" y1="32.4" x2="34.6" y2="30.0" stroke="#60a5fa" stroke-width="0.9" stroke-linecap="round" />
+                <!-- Left & Right Mounting Tabs with Notch -->
+                <polygon points="10,20 15,17 19,19 14,22" fill="#2b72d6" stroke="#18213d" stroke-width="1.2" stroke-linejoin="round" />
+                <polygon points="10,20 14,22 14,24.5 10,22.5" fill="#184b99" stroke="#18213d" stroke-width="1.1" stroke-linejoin="round" />
+                <polygon points="35,18 40,15 44,17 39,20" fill="#2b72d6" stroke="#18213d" stroke-width="1.2" stroke-linejoin="round" />
+                <polygon points="39,20 44,17 44,19.5 39,22.5" fill="#184b99" stroke="#18213d" stroke-width="1.1" stroke-linejoin="round" />
+                <!-- Smaller Secondary Gear Bump -->
+                <path d="M 29,17 L 29,19.8 A 2.6,1.4 0 0,0 34.2,19.8 L 34.2,17 Z" fill="#1f5fbf" stroke="#18213d" stroke-width="1.1" />
+                <ellipse cx="31.6" cy="17" rx="2.6" ry="1.4" fill="#327be6" stroke="#18213d" stroke-width="1.1" />
+                <!-- Main Raised Gear Boss -->
+                <path d="M 20.5,15 L 20.5,19.2 A 6,3.2 0 0,0 32.5,19.2 L 32.5,15 Z" fill="#1f5fbf" stroke="#18213d" stroke-width="1.3" stroke-linejoin="round" />
+                <ellipse cx="26.5" cy="15" rx="6" ry="3.2" fill="#327be6" stroke="#18213d" stroke-width="1.3" />
+                <!-- White Output Shaft -->
+                <path d="M 24,11.8 L 24,15 A 2.5,1.3 0 0,0 29,15 L 29,11.8 Z" fill="#e2e8f0" stroke="#18213d" stroke-width="1.1" />
+                <!-- Animated Isometric White Tapered Horn -->
+                <g class="thumb-servo-horn">
+                  <path d="M 24.5,10.2 L 28.5,8.8 L 43.5,13.6 A 1.6,1.2 0 0,1 42.5,16.2 L 27.5,13.2 Z" fill="#f8fafc" stroke="#18213d" stroke-width="1.3" stroke-linejoin="round" />
+                  <ellipse cx="26.5" cy="11.3" rx="3.4" ry="1.8" fill="#f8fafc" stroke="#18213d" stroke-width="1.2" />
+                  <circle cx="26.5" cy="11.2" r="1.1" fill="#64748b" />
+                  <circle cx="33" cy="12.2" r="0.6" fill="#475569" />
+                  <circle cx="36.5" cy="13.2" r="0.6" fill="#475569" />
+                  <circle cx="40" cy="14.2" r="0.6" fill="#475569" />
+                </g>
+              </svg>
+            </div>
+            <span class="lesson-name">7. SWEEP A SERVO</span>
+            <span class="arrow-indicator">›</span>
+          </div>
+          </div>
+
+          <button class="carousel-nav-btn carousel-next-btn" id="carousel-next-btn" title="Next lessons">
             <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>

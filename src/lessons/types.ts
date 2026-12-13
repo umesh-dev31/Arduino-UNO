@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type LessonId = 1 | 2 | 3 | 4 | 5 | 6;
+export type LessonId = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface LessonSidebarContent {
   title: string;

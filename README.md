@@ -63,6 +63,20 @@ Switching to **2. Blink an LED** triggers a choreographed build-in animation—g
 
 ---
 
+### Lesson 7: Sweep a Servo (SG90 Micro Servo & `Servo.h`)
+**7. Sweep a Servo** models an opaque SG90 micro servo (`22.8 × 12.2 × 22.7 mm` with notched mounting tabs, seam lines, `"SG90 MICRO SERVO"` side labels, splined shaft, and tapered white horn) sitting beside the Arduino Uno with its flat brown/red/orange ribbon lead joined to a raised 3-pin connector and wired directly to `GND`, `5V`, and `~D9`.
+- **Single-Clock Sweep & Manual Modes:** Pressing **Run** sweeps the white servo horn smoothly from `0°` to `180°` and back in sync with code highlighting, schematic angle readout, wire current flow, and `[SIM]` Serial Monitor logs every `30°`. Stop holds the current angle and resumes from the same angle and direction.
+- **Servo Inspector:** Includes a `0°–180°` manual angle slider, `0° / 90° / 180°` quick presets (switching smoothly from Sweep to Manual), and a `5–50 ms/°` sweep delay slider that updates speed without jumping.
+- **Paginated Lesson Carousel:** Features a scrollable 5-card lesson bar with `<` / `>` navigation buttons, teal `✓` completion badges, and hover/active animations across all 7 lesson thumbnails.
+
+![Lesson 7 Sweep a Servo](docs/screenshots/lesson7-servo.png)
+
+![SG90 Servo Close-Up](docs/screenshots/lesson7-servo-closeup.png)
+
+![Lesson Carousel](docs/screenshots/carousel-initial.png)
+
+---
+
 ### Interactive Schematic & Live Code Execution
 Toggling **Schematic (C)** opens a live circuit diagram synchronized with the **Try It Yourself** C++ editor and **Serial Monitor**, displaying real-time `HIGH` / `LOW` pin states, animated wire current flow, and LED illumination.
 
@@ -144,7 +158,8 @@ dilum/
     |   |-- lesson3/             Lesson 3: Push a Button
     |   |-- lesson4/             Lesson 4: Turn a Knob
     |   |-- lesson5/             Lesson 5: Mix Colours
-    |   \-- lesson6/             Lesson 6: Make a Sound
+    |   |-- lesson6/             Lesson 6: Make a Sound
+    |   \-- lesson7/             Lesson 7: Sweep a Servo
     \-- assets/                  Modular reusable 3D hardware asset builders
         |-- uno.ts               Arduino Uno Rev3 board assembly and anchors
         |-- breadboard.ts        30-column solderless breadboard with power rails
@@ -154,6 +169,7 @@ dilum/
         |-- potentiometer.ts     10 kΩ rotary potentiometer with rotatable knob
         |-- rgbLed.ts            5 mm common-cathode RGB LED with PointLight glow
         |-- buzzer.ts            12 mm passive piezo buzzer with expanding sound rings
+        |-- servo.ts             SG90 micro servo with rotatable horn and 3-wire lead
         |-- wires.ts             Catmull-Rom arched Dupont wires and current flow shader/controller
         \-- index.ts             Unified barrel exports for all 3D assets
 ```

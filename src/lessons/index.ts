@@ -5,3 +5,4 @@ export { lesson3Sidebar, buildLesson3CalloutCards } from './lesson3';
 export { lesson4Sidebar, buildLesson4CalloutCards } from './lesson4';
 export { lesson5Sidebar, buildLesson5CalloutCards } from './lesson5';
 export { lesson6Sidebar, buildLesson6CalloutCards } from './lesson6';
+export { lesson7Sidebar, buildLesson7CalloutCards } from './lesson7';

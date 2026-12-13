@@ -518,7 +518,8 @@ body {
 .callout-card.l3-card,
 .callout-card.l4-card,
 .callout-card.l5-card,
-.callout-card.l6-card {
+.callout-card.l6-card,
+.callout-card.l7-card {
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
@@ -526,7 +527,8 @@ body {
 .callout-card.l3-card.l2-hidden,
 .callout-card.l4-card.l2-hidden,
 .callout-card.l5-card.l2-hidden,
-.callout-card.l6-card.l2-hidden {
+.callout-card.l6-card.l2-hidden,
+.callout-card.l7-card.l2-hidden {
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
@@ -926,12 +928,18 @@ body {
   display: block;
 }
 
+.carousel-viewport {
+  position: relative;
+  width: 100%;
+}
+
 .carousel-track {
   display: flex;
   align-items: center;
   gap: 12px;
   overflow-x: auto;
-  padding: 2px 2px 4px;
+  scroll-behavior: smooth;
+  padding: 10px 44px 4px 2px;
   scrollbar-width: none;
 }
 
@@ -940,12 +948,13 @@ body {
 }
 
 .lesson-card {
-  height: 60px;
-  min-width: 192px;
-  background: rgba(252, 248, 240, 0.9);
+  position: relative;
+  height: 62px;
+  min-width: 184px;
+  background: rgba(252, 248, 240, 0.92);
   border: 1px solid rgba(150, 134, 110, 0.28);
   border-radius: 10px;
-  padding: 6px 14px 6px 10px;
+  padding: 6px 12px 6px 10px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -953,6 +962,26 @@ body {
   flex-shrink: 0;
   box-shadow: 0 2px 6px rgba(45, 35, 20, 0.04);
   transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.lesson-card.is-completed::after {
+  content: '✓';
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #f5ebd9;
+  box-shadow: 0 1px 4px rgba(24, 33, 61, 0.18);
+  z-index: 3;
 }
 
 .lesson-card:hover {
@@ -981,6 +1010,112 @@ body {
   display: block;
 }
 
+.thumb-servo-horn {
+  transform-origin: 26.5px 11.3px;
+}
+
+.thumb-pot-pointer {
+  transform-origin: 22px 12px;
+}
+
+/* Hover / Active Thumbnail Micro-Animations (Lessons 1–7) */
+.lesson-card:hover .thumb-uno-led,
+.lesson-card.active .thumb-uno-led {
+  animation: unoLedBlink 1.1s ease-in-out infinite;
+}
+
+.lesson-card:hover .thumb-led-glow,
+.lesson-card.active .thumb-led-glow {
+  animation: ledThumbGlow 1.1s ease-in-out infinite;
+}
+
+.lesson-card:hover .thumb-led-dome,
+.lesson-card.active .thumb-led-dome {
+  animation: ledThumbDome 1.1s ease-in-out infinite;
+}
+
+.lesson-card:hover .thumb-btn-cap,
+.lesson-card.active .thumb-btn-cap {
+  animation: btnThumbPress 1.3s ease-in-out infinite;
+}
+
+.lesson-card:hover .thumb-pot-pointer,
+.lesson-card.active .thumb-pot-pointer {
+  animation: potThumbTurn 2.2s ease-in-out infinite;
+}
+
+.lesson-card:hover .thumb-rgb-dome,
+.lesson-card.active .thumb-rgb-dome {
+  animation: rgbThumbCycle 3.2s linear infinite;
+}
+
+.lesson-card:hover .thumb-rgb-rim,
+.lesson-card.active .thumb-rgb-rim {
+  animation: rgbRimCycle 3.2s linear infinite;
+}
+
+.lesson-card:hover .thumb-buzz-wave1,
+.lesson-card.active .thumb-buzz-wave1 {
+  animation: buzzWavePulse 1.3s ease-out infinite;
+}
+
+.lesson-card:hover .thumb-buzz-wave2,
+.lesson-card.active .thumb-buzz-wave2 {
+  animation: buzzWavePulse 1.3s ease-out 0.45s infinite;
+}
+
+.lesson-card:hover .thumb-servo-horn,
+.lesson-card.active .thumb-servo-horn {
+  animation: servoThumbSweep 2.4s ease-in-out infinite;
+}
+
+@keyframes unoLedBlink {
+  0%, 45% { fill: #fbbf24; opacity: 1; }
+  55%, 100% { fill: #78350f; opacity: 0.45; }
+}
+
+@keyframes ledThumbGlow {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.42; }
+}
+
+@keyframes ledThumbDome {
+  0%, 100% { fill: #dc2626; }
+  50% { fill: #ff6b6b; }
+}
+
+@keyframes btnThumbPress {
+  0%, 20%, 80%, 100% { transform: translateY(0); }
+  45%, 55% { transform: translateY(2.2px); }
+}
+
+@keyframes potThumbTurn {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes rgbThumbCycle {
+  0%, 100% { fill: #ef4444; }
+  33% { fill: #22c55e; }
+  66% { fill: #3b82f6; }
+}
+
+@keyframes rgbRimCycle {
+  0%, 100% { fill: #b91c1c; }
+  33% { fill: #15803d; }
+  66% { fill: #1d4ed8; }
+}
+
+@keyframes buzzWavePulse {
+  0% { opacity: 0.85; transform: translateY(2px) scale(0.85); transform-origin: 23px 16px; }
+  100% { opacity: 0; transform: translateY(-4px) scale(1.22); transform-origin: 23px 16px; }
+}
+
+@keyframes servoThumbSweep {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(12deg); }
+}
+
 .lesson-name {
   font-family: var(--font-condensed);
   font-size: 0.78rem;
@@ -988,7 +1123,8 @@ body {
   letter-spacing: 0.04em;
   line-height: 1.2;
   color: #5c6066;
-  white-space: nowrap;
+  text-align: center;
+  white-space: normal;
   flex: 1;
 }
 
@@ -1009,22 +1145,34 @@ body {
   color: #2b8a8e;
 }
 
-.carousel-next-btn {
+.carousel-nav-btn {
+  position: absolute;
+  top: 54%;
+  transform: translateY(-50%);
+  z-index: 10;
   width: 32px;
   height: 32px;
   border-radius: 50%;
   border: 1px solid rgba(150, 134, 110, 0.28);
-  background: rgba(252, 248, 240, 0.95);
+  background: rgba(252, 248, 240, 0.96);
   color: #1a2138;
-  box-shadow: 0 2px 8px rgba(45, 35, 20, 0.08);
+  box-shadow: 0 2px 10px rgba(45, 35, 20, 0.14);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.carousel-next-btn:hover {
+.carousel-prev-btn {
+  left: 6px;
+}
+
+.carousel-next-btn {
+  right: 6px;
+}
+
+.carousel-nav-btn:hover {
   color: #1a2138;
   border-color: rgba(120, 102, 78, 0.45);
   background: #ffffff;
@@ -1495,14 +1643,20 @@ body {
   border-color: #18213d;
 }
 
-.l6-guide-step {
+.l6-guide-step,
+.l7-guide-step {
   cursor: pointer;
   border-radius: 6px;
   transition: background-color 0.15s ease;
 }
 
-.l6-guide-step:hover {
+.l6-guide-step:hover,
+.l7-guide-step:hover {
   background: rgba(0, 168, 173, 0.08);
+}
+
+.pin-dot.brown {
+  background: #7a5034;
 }
 
 .insp-slider::-moz-range-thumb {
@@ -1553,14 +1707,20 @@ body {
   border-color: #18213d;
 }
 
-.l6-guide-step {
+.l6-guide-step,
+.l7-guide-step {
   cursor: pointer;
   border-radius: 6px;
   transition: background-color 0.15s ease;
 }
 
-.l6-guide-step:hover {
+.l6-guide-step:hover,
+.l7-guide-step:hover {
   background: rgba(0, 168, 173, 0.08);
+}
+
+.pin-dot.brown {
+  background: #7a5034;
 }
 
 .code-delay-val.is-edited {
