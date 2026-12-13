@@ -53,6 +53,7 @@ export const lesson7Sidebar: LessonSidebarContent = {
       <div class="spec-box"><span class="spec-box-label">POWER</span><span class="spec-box-val">5V DC (common GND)</span></div>
       <div class="spec-box"><span class="spec-box-label">SIGNAL</span><span class="spec-box-val">Pin ~D9 (Servo.h)</span></div>
     </div>
+    <p class="card-desc" style="margin-top:10px;"><strong>Note:</strong> On an Arduino Uno, <code>Servo.h</code> uses Timer1 and disables <code>analogWrite()</code> on pins <strong>9</strong> and <strong>10</strong>.</p>
   `,
   editorHtml: `<span class="ln">1</span>  <span class="kw">#include</span> <span class="str">&lt;Servo.h&gt;</span>
 <span class="ln">2</span>  <span class="kw">Servo</span> myServo;

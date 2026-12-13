@@ -860,7 +860,7 @@ const [d9_7x, d9_7y, d9_7z] = getUnoPin('D9');
 const unoD9_7Pos = unoBoard.position.clone().add(new THREE.Vector3(d9_7x, d9_7y, d9_7z));
 
 const servoRestPos = new THREE.Vector3(58, -4.0, -18);
-const servoConnectorPos = new THREE.Vector3(44, 8.5, 0);
+const servoConnectorPos = new THREE.Vector3(44, -2.65, 0);
 const servo = buildServo();
 servo.position.copy(servoRestPos);
 registerLiftablePart(servo, 'servo', 'SG90 MICRO SERVO', 'Turns its white horn 0°–180° from pin ~D9. Click to set angle or sweep speed.', true);
@@ -898,6 +898,12 @@ if (pathServo5V) {
 const wireServoD9 = buildServoJumper(servoLeadRes.plugPins.orange, unoD9_7Pos, '#f0a53a', 19.5);
 registerLiftablePart(wireServoD9, 'wireServoD9', 'ORANGE WIRE (D9)', 'Connects Arduino PWM pin ~9 directly to the servo orange signal pin.', true);
 lesson7Group.add(wireServoD9);
+
+(window as any).__lesson7PinProof = {
+  GND: { getUnoPin: getUnoPin('GND1'), jumperEnd: wireServoGnd.userData.wire.ends[0].position.toArray() },
+  '5V': { getUnoPin: getUnoPin('5V'), jumperEnd: wireServo5V.userData.wire.ends[0].position.toArray() },
+  D9: { getUnoPin: getUnoPin('D9'), jumperEnd: wireServoD9.userData.wire.ends[0].position.toArray() }
+};
 const wireServoD9Flow = attachWireCurrentFlow(wireServoD9, { baseColor: '#f0a53a', pulseColor: '#fbe044', speed: 2.0, repeat: 10 });
 wireServoD9Flow.setFlowing(false);
 const anchorWireServoD9 = new THREE.Object3D();

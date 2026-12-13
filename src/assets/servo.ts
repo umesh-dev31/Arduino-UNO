@@ -349,7 +349,7 @@ export function buildServoLead(
     const floorOut = new THREE.Vector3(servoOrigin.x + l.xOff, servoOrigin.y + 1.3, servoOrigin.z + 16.5);
     const rise = new THREE.Vector3(
       THREE.MathUtils.lerp(servoOrigin.x + l.xOff, connCenter.x + 5.2, 0.45),
-      THREE.MathUtils.lerp(servoOrigin.y + 2.5, connCenter.y, 0.55),
+      connCenter.y,
       THREE.MathUtils.lerp(servoOrigin.z + 16.5, connCenter.z + l.zOff, 0.5)
     );
     const end = new THREE.Vector3(connCenter.x + 5.2, connCenter.y, connCenter.z + l.zOff);
@@ -430,18 +430,18 @@ export function buildServoJumper(
   group.add(plugGroup);
 
   // Smooth path:
-  // 1. Exit horizontally from connector pin (-X)
-  // 2. Rise above all Uno components (USB/jack max ~13mm) to archY (19..23mm)
-  // 3. Travel over the board to directly above the Uno header plug
+  // 1. Exit horizontally from floor-mounted connector pin (-X, outside PCB)
+  // 2. Rise outside the PCB (x = 38.0 > 34.3) high enough to clear all headers & chip
+  // 3. Travel low over the board to directly above the Uno header plug
   // 4. Drop vertically into the top of the seated plug housing (unoHeaderPin.y + plugH)
   const p0 = connectorPin.clone();
-  const p1 = new THREE.Vector3(connectorPin.x - 4.5, Math.max(connectorPin.y + 4.5, archY - 2.0), connectorPin.z);
+  const p1 = new THREE.Vector3(connectorPin.x - 1.2, 18.5, connectorPin.z);
   const p2 = new THREE.Vector3(
-    THREE.MathUtils.lerp(connectorPin.x, unoHeaderPin.x, 0.55),
+    THREE.MathUtils.lerp(connectorPin.x - 1.2, unoHeaderPin.x, 0.52),
     archY,
-    THREE.MathUtils.lerp(connectorPin.z, unoHeaderPin.z, 0.55)
+    THREE.MathUtils.lerp(connectorPin.z, unoHeaderPin.z, 0.52)
   );
-  const p3 = new THREE.Vector3(unoHeaderPin.x, unoHeaderPin.y + plugH + 4.0, unoHeaderPin.z);
+  const p3 = new THREE.Vector3(unoHeaderPin.x, unoHeaderPin.y + plugH + 3.5, unoHeaderPin.z);
   const p4 = new THREE.Vector3(unoHeaderPin.x, unoHeaderPin.y + plugH, unoHeaderPin.z);
 
   const curve = new THREE.CatmullRomCurve3([p0, p1, p2, p3, p4]);
