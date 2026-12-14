@@ -91,10 +91,10 @@ export interface Lesson8Anchors {
 
 export function buildLesson8CalloutCards(anchors: Lesson8Anchors): CircuitCalloutConfig[] {
   return [
-    { anchor: 'l8-gnd', anchorObj: anchors.gnd, badgeId: 'card-l8-gnd', x: -505, y: -285, w: 205, side: 'bottom', at: 140, leg: 28, ring: true },
-    { anchor: 'l8-trig', anchorObj: anchors.trig, badgeId: 'card-l8-trig', x: -245, y: -295, w: 215, side: 'bottom', at: 110, leg: 32, ring: true },
-    { anchor: 'l8-echo', anchorObj: anchors.echo, badgeId: 'card-l8-echo', x: 15, y: -295, w: 215, side: 'bottom', at: 110, leg: 32, ring: true },
-    { anchor: 'l8-sensor', anchorObj: anchors.sensor, badgeId: 'card-l8-sensor', x: 250, y: -280, w: 220, side: 'bottom', at: 100, leg: 36, ring: true },
-    { anchor: 'l8-box', anchorObj: anchors.box, badgeId: 'card-l8-box', x: 250, y: 185, w: 220, side: 'top', at: 90, leg: 28, ring: true }
+    { anchor: 'l8-trig', anchorObj: anchors.trig, badgeId: 'card-l8-trig', x: -240, y: -320, w: 210, side: 'bottom', at: 110, leg: 26, ring: true },
+    { anchor: 'l8-echo', anchorObj: anchors.echo, badgeId: 'card-l8-echo', x: 55, y: -320, w: 210, side: 'bottom', at: 110, leg: 26, ring: true },
+    { anchor: 'l8-gnd', anchorObj: anchors.gnd, badgeId: 'card-l8-gnd', x: -395, y: 175, w: 205, side: 'top', at: 115, leg: 24, ring: true },
+    { anchor: 'l8-sensor', anchorObj: anchors.sensor, badgeId: 'card-l8-sensor', x: -120, y: 175, w: 215, side: 'top', at: 100, leg: 24, ring: true },
+    { anchor: 'l8-box', anchorObj: anchors.box, badgeId: 'card-l8-box', x: 165, y: 175, w: 215, side: 'top', at: 90, leg: 24, ring: true }
   ];
 }

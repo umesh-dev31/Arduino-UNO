@@ -379,32 +379,34 @@ export function buildUltrasonicSensor(): UltrasonicSensorResult {
     gnd: new THREE.Vector3(-5.8, 1.9, pinZOffsets[3])
   };
 
-  // TX & RX wave arcs (hidden when idle so OutlinePass never outlines them)
+  // TX (blue) & RX (red) wave arcs on layer 1 (no black OutlinePass border, .visible = false when idle)
   const txArcs: THREE.Mesh[] = [];
   const rxArcs: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const txMat = new THREE.MeshBasicMaterial({
-      color: '#00a8ad',
+      color: '#3b82f6',
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    const txArc = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.2, 24, 1, -Math.PI * 0.35, Math.PI * 0.7), txMat);
+    const txArc = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.4, 24, 1, -Math.PI * 0.35, Math.PI * 0.7), txMat);
     txArc.rotation.y = Math.PI / 2;
+    txArc.layers.set(1);
     txArc.visible = false;
     group.add(txArc);
     txArcs.push(txArc);
 
     const rxMat = new THREE.MeshBasicMaterial({
-      color: '#22c55e',
+      color: '#ef4444',
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    const rxArc = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.2, 24, 1, Math.PI * 0.65, Math.PI * 0.7), rxMat);
+    const rxArc = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.4, 24, 1, Math.PI * 0.65, Math.PI * 0.7), rxMat);
     rxArc.rotation.y = Math.PI / 2;
+    rxArc.layers.set(1);
     rxArc.visible = false;
     group.add(rxArc);
     rxArcs.push(rxArc);
@@ -590,6 +592,7 @@ export function buildTargetBox(): THREE.Group {
     w.castShadow = true;
     carGroup.add(w);
   }
+  carGroup.rotation.y = Math.PI / 2;
   carGroup.visible = false;
   group.add(carGroup);
 

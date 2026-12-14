@@ -77,9 +77,9 @@ export interface Lesson7Anchors {
 
 export function buildLesson7CalloutCards(anchors: Lesson7Anchors): CircuitCalloutConfig[] {
   return [
-    { anchor: 'l7-gnd', anchorObj: anchors.gnd, badgeId: 'card-l7-gnd', x: -505, y: -290, w: 215, side: 'bottom', at: 155, leg: 28, ring: true },
-    { anchor: 'l7-5v', anchorObj: anchors.v5, badgeId: 'card-l7-5v', x: -245, y: -305, w: 210, side: 'bottom', at: 110, leg: 34, ring: true },
-    { anchor: 'l7-d9', anchorObj: anchors.d9, badgeId: 'card-l7-d9', x: 25, y: -295, w: 220, side: 'bottom', at: 105, leg: 36, ring: true },
-    { anchor: 'l7-servo', anchorObj: anchors.servo, badgeId: 'card-l7-servo', x: 250, y: -275, w: 225, side: 'bottom', at: 95, leg: 40, ring: true }
+    { anchor: 'l7-gnd', anchorObj: anchors.gnd, badgeId: 'card-l7-gnd', x: -420, y: 155, w: 205, side: 'top', at: 110, leg: 26, ring: true },
+    { anchor: 'l7-5v', anchorObj: anchors.v5, badgeId: 'card-l7-5v', x: -175, y: 155, w: 205, side: 'top', at: 100, leg: 26, ring: true },
+    { anchor: 'l7-d9', anchorObj: anchors.d9, badgeId: 'card-l7-d9', x: -200, y: -295, w: 215, side: 'bottom', at: 105, leg: 36, ring: true },
+    { anchor: 'l7-servo', anchorObj: anchors.servo, badgeId: 'card-l7-servo', x: 165, y: -285, w: 225, side: 'bottom', at: 95, leg: 40, ring: true }
   ];
 }

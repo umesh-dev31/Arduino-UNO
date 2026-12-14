@@ -751,21 +751,19 @@
 
           <!-- Lesson 7 Compact Floating Tags -->
           <div class="tags" id="l7-tags-layer" style="display: none;">
-            <button class="tag" data-l7-key="l7-gnd" id="tag-l7-gnd"><span>GND (BROWN)</span></button>
-            <button class="tag" data-l7-key="l7-5v" id="tag-l7-5v"><span>5V (RED)</span></button>
-            <button class="tag" data-l7-key="l7-d9" id="tag-l7-d9"><span>PIN ~9 (ORANGE)</span></button>
-            <button class="tag" data-l7-key="l7-servo" id="tag-l7-servo"><span>SG90 SERVO</span></button>
-            <div class="tag" id="tag-l7-angle" style="background:#18213d;color:#fdf8ef;border-color:#18213d;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;pointer-events:none;"><span>0°</span></div>
+            <button class="tag" data-l7-key="l7-gnd" id="tag-l7-gnd"><span>GND</span></button>
+            <button class="tag" data-l7-key="l7-5v" id="tag-l7-5v"><span>5V</span></button>
+            <button class="tag" data-l7-key="l7-d9" id="tag-l7-d9"><span>D9</span></button>
+            <button class="tag" data-l7-key="l7-servo" id="tag-l7-servo"><span>SERVO · 0°</span></button>
           </div>
 
           <!-- Lesson 8 Compact Floating Tags -->
           <div class="tags" id="l8-tags-layer" style="display: none;">
-            <button class="tag" data-l8-key="l8-gnd" id="tag-l8-gnd"><span>VCC / GND</span></button>
-            <button class="tag" data-l8-key="l8-trig" id="tag-l8-trig"><span>TRIG (D7)</span></button>
-            <button class="tag" data-l8-key="l8-echo" id="tag-l8-echo"><span>ECHO (D6)</span></button>
+            <button class="tag" data-l8-key="l8-5v" id="tag-l8-5v"><span>5V</span></button>
+            <button class="tag" data-l8-key="l8-trig" id="tag-l8-trig"><span>D7</span></button>
+            <button class="tag" data-l8-key="l8-echo" id="tag-l8-echo"><span>D6</span></button>
             <button class="tag" data-l8-key="l8-sensor" id="tag-l8-sensor"><span>HC-SR04</span></button>
-            <button class="tag" data-l8-key="l8-box" id="tag-l8-box"><span>OBSTACLE</span></button>
-            <div class="tag" id="tag-l8-readout" style="background:#18213d;color:#fdf8ef;border-color:#18213d;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;pointer-events:none;"><span>50 cm · 2915 µs</span></div>
+            <button class="tag" data-l8-key="l8-box" id="tag-l8-box"><span>BOX · 50 cm</span></button>
           </div>
 
           <!-- Component Inspector Card (Top Corner on click) -->
@@ -1762,22 +1760,31 @@
           <!-- Lesson 8 -->
           <div class="lesson-card" id="lesson-btn-8">
             <div class="lesson-thumb">
-              <svg viewBox="0 0 56 48" class="thumb-iso-svg">
+              <svg viewBox="0 0 58 48" class="thumb-iso-svg">
                 <!-- Floor Stand -->
-                <polygon points="14,36 28,43 34,40 20,33" fill="#262a33" stroke="#18213d" stroke-width="1.2" stroke-linejoin="round" />
-                <!-- Upright Blue HC-SR04 PCB -->
-                <polygon points="10,16 32,27 32,40 10,29" fill="#1f5fbf" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
-                <!-- 4 Bottom Pins -->
-                <line x1="18" y1="33" x2="18" y2="39" stroke="#d4d8e0" stroke-width="1.4" stroke-linecap="round" />
-                <line x1="21" y1="34.5" x2="21" y2="40.5" stroke="#d4d8e0" stroke-width="1.4" stroke-linecap="round" />
-                <line x1="24" y1="36" x2="24" y2="42" stroke="#d4d8e0" stroke-width="1.4" stroke-linecap="round" />
-                <line x1="27" y1="37.5" x2="27" y2="43.5" stroke="#d4d8e0" stroke-width="1.4" stroke-linecap="round" />
-                <!-- Two Silver Transducers (T and R) -->
-                <ellipse cx="16.5" cy="24" rx="4.5" ry="5.5" fill="#cbd5e1" stroke="#18213d" stroke-width="1.3" />
-                <ellipse cx="26.5" cy="29" rx="4.5" ry="5.5" fill="#cbd5e1" stroke="#18213d" stroke-width="1.3" />
-                <!-- Animated Ultrasonic Echo Waves -->
-                <path class="thumb-hcsr-wave1" d="M 32,20 A 8,10 0 0,1 35,31" fill="none" stroke="#00a8ad" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
-                <path class="thumb-hcsr-wave2" d="M 37,17 A 11,13 0 0,1 41,33" fill="none" stroke="#22c55e" stroke-width="1.4" stroke-linecap="round" opacity="0.5" />
+                <polygon points="8,36 22,43 29,39 15,32" fill="#262a33" stroke="#18213d" stroke-width="1.2" stroke-linejoin="round" />
+                <!-- 3D Isometric HC-SR04 Deep-Blue PCB -->
+                <polygon points="6,13 10,11 35,23.5 31,25.5" fill="#2563eb" stroke="#18213d" stroke-width="1.2" stroke-linejoin="round" />
+                <polygon points="31,25.5 35,23.5 35,38.5 31,40.5" fill="#103678" stroke="#18213d" stroke-width="1.2" stroke-linejoin="round" />
+                <polygon points="6,13 31,25.5 31,40.5 6,28" fill="#16489c" stroke="#18213d" stroke-width="1.4" stroke-linejoin="round" />
+                <!-- 4 Gold Bottom Pins -->
+                <line x1="13.5" y1="32" x2="13.5" y2="38" stroke="#eab308" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="16.5" y1="33.5" x2="16.5" y2="39.5" stroke="#eab308" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="19.5" y1="35" x2="19.5" y2="41" stroke="#eab308" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="22.5" y1="36.5" x2="22.5" y2="42.5" stroke="#eab308" stroke-width="1.5" stroke-linecap="round" />
+                <!-- Silver Oval Crystal -->
+                <ellipse cx="18.5" cy="19.5" rx="1.6" ry="2.7" fill="#e2e8f0" stroke="#18213d" stroke-width="1" />
+                <!-- Left Protruding 3D Silver Transducer (T) -->
+                <path d="M 8,18 L 14,15 A 4.8,5.8 0 0,1 17,26.5 L 11,29.5 Z" fill="#94a3b8" stroke="#18213d" stroke-width="1.2" stroke-linejoin="round" />
+                <ellipse cx="14.5" cy="22.2" rx="4.8" ry="5.8" fill="#cbd5e1" stroke="#18213d" stroke-width="1.3" />
+                <ellipse cx="14.8" cy="22.2" rx="3.1" ry="3.8" fill="#475569" stroke="#1e293b" stroke-width="0.9" />
+                <!-- Right Protruding 3D Silver Transducer (R) -->
+                <path d="M 20,24 L 26,21 A 4.8,5.8 0 0,1 29,32.5 L 23,35.5 Z" fill="#94a3b8" stroke="#18213d" stroke-width="1.2" stroke-linejoin="round" />
+                <ellipse cx="26.5" cy="28.2" rx="4.8" ry="5.8" fill="#cbd5e1" stroke="#18213d" stroke-width="1.3" />
+                <ellipse cx="26.8" cy="28.2" rx="3.1" ry="3.8" fill="#475569" stroke="#1e293b" stroke-width="0.9" />
+                <!-- Animated Blue (TX) & Red (RX) Ultrasonic Waves -->
+                <path class="thumb-hcsr-wave1" d="M 36,19 A 8,10 0 0,1 39,30" fill="none" stroke="#3b82f6" stroke-width="1.7" stroke-linecap="round" opacity="0.85" />
+                <path class="thumb-hcsr-wave2" d="M 41,16 A 11,13 0 0,1 45,32" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round" opacity="0.75" />
               </svg>
             </div>
             <span class="lesson-name">8. MEASURE DISTANCE</span>
