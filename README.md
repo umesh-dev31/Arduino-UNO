@@ -2,6 +2,8 @@
 
 An interactive 3D Arduino Uno Rev3 hardware simulator and beginner workbench. Built with TypeScript, Three.js, and Vite, it pairs procedural 3D electronics with live circuit schematics and C++ sketch execution.
 
+![Arduino Uno 3D Workbench](docs/screenshots/home-view.png)
+
 ## Who It Is For
 
 - **Beginners** learning Arduino Uno hardware, breadboard wiring, and basic C++ sketches.
@@ -14,6 +16,14 @@ An interactive 3D Arduino Uno Rev3 hardware simulator and beginner workbench. Bu
 - **Live Code & Serial Monitor:** Step-synchronized code highlighting and simulated serial output in **Try It Yourself**.
 - **Schematic & Current Flow:** Toggleable circuit schematic (`C`) and animated 3D wire current pulses (`F`).
 - **Web Audio Synthesis:** Built-in UI click feedback and `tone()` / `noTone()` buzzer audio without external sound files.
+
+## Preview
+
+| Blink an LED | Sweep a Servo |
+| :---: | :---: |
+| ![Lesson 2 Blink an LED](docs/screenshots/lesson2-blink.png) | ![Lesson 7 Sweep a Servo](docs/screenshots/lesson7-servo.png) |
+| **Measure Distance** | **Live Schematic & Code** |
+| ![Lesson 8 Measure Distance](docs/screenshots/lesson8-200cm.png) | ![Interactive Schematic](docs/screenshots/schematic-view.png) |
 
 ## Tech Stack
 
